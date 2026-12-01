@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {{page:head}}
+    {{include:head-shared}}
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+    <link rel="stylesheet" href="/src/styles/project-page.css" />
+  </head>
+  <body>
+    <!--
+      Project page template. vite.config.ts copies this to projects/<slug>/index.html for every
+      project with page: true and fills the page:head / page:body tokens from src/data/page.ts.
+      Edit this file, not the generated copies.
+    -->
+    {{include:duotone-filter}}
+    <header class="site-header site-header--split" id="top">
+      <a class="pp-back" href="/projects/">&larr; All projects</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/#work">Work</a>
+        {{#if SHOW_BUILD_LOG}}<a href="/#log">Build log</a>{{/if}}
+        <a href="/#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="main" class="pp">
+      {{page:body}}
+
+      {{include:contact}}
+    </main>
+
+    <div class="cursor" aria-hidden="true">
+      <div class="cursor__dot"></div>
+      <div class="cursor__ring"><span class="cursor__label"></span></div>
+    </div>
+
+    <script type="module" src="/src/project-page.ts"></script>
+  </body>
+</html>

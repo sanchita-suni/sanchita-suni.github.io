@@ -32,11 +32,57 @@ export interface Project {
   /** Exactly 3 for slides. */
   facts?: { value: string; label: string }[];
   stack: string;
-  links: { code?: string; story?: string; live?: string };
-  /** True once /projects/<slug>/ exists; every link to the project then goes there. */
+  links: {
+    code?: string;
+    story?: string;
+    live?: string;
+    video?: string;
+    post?: string;
+    manual?: string;
+    paper?: string;
+  };
+  /**
+   * True: the project has its own page at /projects/<slug>/, generated at build time from
+   * src/templates/project.html, and every link to the project goes there.
+   */
   page?: boolean;
   media?: { poster?: string; loop?: string; fit?: 'cover' | 'contain' };
   fallback?: 'waveform' | 'dots';
+
+  // ── Project page (all optional; anything missing simply isn't rendered) ──
+  /** What I did, e.g. "Prediction, planning and evaluation". Empty: the Role cell is hidden. */
+  role?: string;
+  team?: { size: number; context?: string; members?: { name: string; url?: string }[] };
+  /** e.g. "Simulation complete". */
+  status?: string;
+  /** "The idea". Wrap the key phrase in *asterisks* to set it in brushed gold. */
+  question?: string;
+  /** Flagship story, rendered in this order. A project with sections gets the flagship layout. */
+  sections?: {
+    why?: { heading: string; body: string[] };
+    how?: { heading: string; body: string[]; figure?: Media };
+    /** `src`/`poster`: files in public/work/<slug>/. `youtube`: a video ID or URL (click to load). */
+    video?: { src?: string; youtube?: string; poster?: string; caption?: string };
+    /** Table: the first column is labels; the last column is "after" (bright), the others "before" (muted). */
+    broke?: { heading: string; body: string[]; table?: { caption?: string; head: string[]; rows: string[][] } };
+    gallery?: Media[];
+    next?: { body: string[] };
+  };
+  /** Short layout: "What it is" paragraphs, for a project page without `sections`. */
+  about?: string[];
+  /** Small honest notes, shown as "Fine print". */
+  caveats?: string[];
+}
+
+/**
+ * An image on a project page. `src` is a file name in public/work/<slug>/ (or a full URL).
+ * PNG/JPG files there get WebP copies automatically (scripts/make-web-images.mjs).
+ */
+export interface Media {
+  src: string;
+  alt: string;
+  caption?: string;
+  fit?: 'cover' | 'contain';
 }
 
 export const CATEGORIES: Category[] = ['Robotics', 'Hardware', 'Voice AI', 'ML and vision', 'Software'];
@@ -51,22 +97,90 @@ const gh = (repo: string) => `https://github.com/${repo}`;
 export const PROJECTS: Project[] = [
   {
     slug: 'predictive-catching-arm',
-    page: false,
+    page: true,
     name: 'Predictive Catching Arm',
     year: 2026,
     date: 'Nov 2026',
     category: 'Robotics',
     featured: 1,
-    meta: 'Nov 2026. Simulation, UR5e, MATLAB.',
-    tagline: "Predicting the throw turned out easy. Getting there in time didn't.",
-    summary: "Predicting the throw turned out easy. Getting there in time didn't.",
+    meta: 'Nov 2026. Simulation, UR5e, MATLAB. Team of 2.',
+    tagline: 'Predicting the throw was easy. Catching it took three fixes.',
+    summary: 'Predicting the throw was easy. Catching it took three fixes.',
     facts: [
-      { value: '203 → 5 mm', label: 'prediction error' },
-      { value: '3,000', label: 'Monte Carlo trials' },
-      { value: 'Every miss', label: 'classified' },
+      { value: '0% → 95%+', label: 'catch rate' },
+      { value: '5 mm', label: 'prediction error' },
+      { value: '3 fixes', label: 'no single one enough' },
     ],
-    stack: 'Simulation, UR5e, MATLAB',
+    stack: 'MATLAB, Robotics System Toolbox, UR5e',
     links: { code: gh('sanchita-suni/Predictive-Catching-Arm') },
+    // Media in public/work/predictive-catching-arm/, from the repo's media/ and figures/.
+    // TODO: your role on the team (the Role cell stays hidden while this is empty).
+    role: '',
+    // TODO: teammates, e.g. members: [{ name: 'Name', url: 'https://www.linkedin.com/in/...' }]
+    team: { size: 2, context: 'Robotics course, PES University', members: [] },
+    status: 'Simulation complete',
+    question: 'What if a robot arm could *catch what I throw*?',
+    sections: {
+      why: {
+        heading: 'A whole robot problem in about one second.',
+        body: [
+          "I wanted to see the full chain work end to end, the way a real robot would have to: see the ball, predict where it's going, decide where to meet it, and get there in time. The ball gives you about a second for all of it.",
+        ],
+      },
+      how: {
+        heading: 'Watch, predict, choose, move, correct.',
+        body: [
+          "A simulated UR5e watches the first five noisy positions of a throw, standing in for a 3D camera, and fits the ball's flight.",
+          'Instead of aiming for one fixed spot, it searches along the predicted path for the catch point that leaves the most time to spare, solving inverse kinematics for each candidate and checking how fast the arm can get there without breaking its joint limits.',
+          'Mid-flight it takes a second look, re-predicts, and replans smoothly from wherever the arm actually is, without stopping.',
+        ],
+        figure: {
+          src: 'fig_prediction_accuracy.png',
+          alt: 'Median prediction error before and after the mid-flight correction',
+          caption: 'A second look mid-flight cuts the catch-point error from about 20 cm to 5 mm.',
+          fit: 'contain',
+        },
+      },
+      video: {
+        src: 'before_after.mp4',
+        poster: 'before_after-poster.jpg',
+        caption: 'Same throw, same sensor noise. Left: the original method misses. Right: the new one catches.',
+      },
+      broke: {
+        heading: 'Version one predicted perfectly, and caught nothing.',
+        body: [
+          'The first version predicted the catch point to within 5 mm, and caught 0% of throws. Every miss was the arm being too slow or the point being out of reach. Worse, the mid-flight correction made it worse, because the arm had to stop before it could change course.',
+          "Three changes fixed it: choose the catch point by time instead of a fixed plane, replan from the arm's current motion, and correct earlier. Remove any one of them and it drops back to 0 to 13%.",
+        ],
+        // Catch rate, 60 throws per condition, seed 2 (catchRate.seed2 in the repo's results.json).
+        table: {
+          caption: 'Catch rate, 60 throws per condition',
+          head: ['Condition', 'Before', 'After'],
+          rows: [
+            ['No drag, with correction', '0%', '100%'],
+            ['Air drag, with correction', '0%', '96.7%'],
+            ['No drag, no correction', '1.7%', '26.7%'],
+            ['Air drag, no correction', '5.0%', '45.0%'],
+          ],
+        },
+      },
+      gallery: [
+        {
+          src: 'fig_catch_rate.png',
+          alt: 'Catch rate and failure breakdown, original vs new',
+          caption: 'Where the misses went: almost every planning failure became a catch.',
+          fit: 'contain',
+        },
+      ],
+      next: {
+        body: ['Swap the simulated observations for a real depth camera, then take the same planner onto real hardware.'],
+      },
+    },
+    caveats: [
+      "Simulation only. A catch means the tool gets within 130 mm of the ball; there's no gripper or contact physics.",
+      '60 throws per condition, so 95% is roughly ±6 points. A second set of throws gave 95 to 100%.',
+      'The result is sensitive to how close to the edge of its reach the arm is allowed to catch.',
+    ],
   },
   {
     slug: 'trek-buddy',

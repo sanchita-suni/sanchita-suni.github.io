@@ -1,9 +1,10 @@
 import { defineConfig, type Plugin } from 'vite';
-import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as site from './src/site.config.ts';
 import { PROJECTS } from './src/data/projects.ts';
+import { renderPageBody, renderPageHead, type PageEnv } from './src/data/page.ts';
 import { featuredCount, projectCount, renderChips, renderRows, renderSlides, type RenderEnv } from './src/data/render.ts';
 
 // The site is served from the root of https://sanchita-suni.github.io/. To build for a sub-path
@@ -41,6 +42,62 @@ function dropSourcePhotos(): Plugin {
 //   {{url:KEY}}         a site file's URL with the base prefixed
 const renderEnv: RenderEnv = { base, exists: publicFile };
 
+// ── Project pages ──
+// Every project with page: true gets projects/<slug>/index.html: a copy of the shared template
+// (src/templates/project.html), written here when Vite starts and registered as a build input,
+// so each page is real HTML with its own title, description, canonical URL and link preview.
+// The copies are git-ignored; the plugin below always renders from the template itself.
+const TEMPLATE = resolve(root, 'src/templates/project.html');
+const GENERATED = '<!-- Generated from src/templates/project.html by vite.config.ts. Do not edit. -->';
+const pageProjects = PROJECTS.filter((p) => p.page);
+/** Pixel size of a PNG or JPEG in public/ (read from its header), for width/height attributes. */
+function imageSize(publicPath: string): { width: number; height: number } | undefined {
+  const file = resolve(root, 'public', publicPath);
+  if (!existsSync(file)) return undefined;
+  const b = readFileSync(file);
+  if (b.readUInt32BE(0) === 0x89504e47) return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
+  if (b[0] === 0xff && b[1] === 0xd8) {
+    // Walk the JPEG markers to the first start-of-frame (SOF0–SOF15, except DHT/JPG/DAC).
+    for (let i = 2; i + 9 < b.length; ) {
+      if (b[i] !== 0xff) return undefined;
+      const marker = b[i + 1];
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker))
+        return { width: b.readUInt16BE(i + 7), height: b.readUInt16BE(i + 5) };
+      i += 2 + b.readUInt16BE(i + 2);
+    }
+  }
+  return undefined;
+}
+const pageEnv: PageEnv = { base, exists: publicFile, siteUrl: site.SITE_URL, size: imageSize };
+
+function writeProjectPages(): Record<string, string> {
+  const dir = resolve(root, 'projects');
+  // Remove generated pages of projects that no longer have one.
+  for (const name of readdirSync(dir)) {
+    const file = resolve(dir, name, 'index.html');
+    if (pageProjects.some((p) => p.slug === name) || !existsSync(file)) continue;
+    if (!readFileSync(file, 'utf8').includes(GENERATED)) continue;
+    rmSync(file);
+    if (!readdirSync(resolve(dir, name)).length) rmdirSync(resolve(dir, name));
+  }
+  const template = readFileSync(TEMPLATE, 'utf8').replace('<html lang="en">', `<html lang="en">\n  ${GENERATED}`);
+  const inputs: Record<string, string> = {};
+  for (const p of pageProjects) {
+    const file = resolve(dir, p.slug, 'index.html');
+    mkdirSync(resolve(dir, p.slug), { recursive: true });
+    if (!existsSync(file) || readFileSync(file, 'utf8') !== template) writeFileSync(file, template);
+    inputs[`project-${p.slug}`] = file;
+  }
+  return inputs;
+}
+const projectPageInputs = writeProjectPages();
+
+/** The project a generated page belongs to, from its file path. */
+const pageProject = (filename: string) => {
+  const slug = filename.replace(/\\/g, '/').match(/\/projects\/([^/]+)\/index\.html$/)?.[1];
+  return slug ? pageProjects.find((p) => p.slug === slug) : undefined;
+};
+
 // Month and year of this build, in India time (CI runs in UTC), e.g. "Dec 2026".
 const BUILD_DATE = new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
 
@@ -72,8 +129,14 @@ function siteConstants(): Plugin {
     name: 'site-constants',
     transformIndexHtml: {
       order: 'pre',
-      handler: (html) =>
-        html
+      handler: (html, ctx) => {
+        // Project pages always render from the template, so editing it shows up in dev too.
+        const project = pageProject(ctx.filename);
+        if (project)
+          html = readFileSync(TEMPLATE, 'utf8')
+            .replaceAll('{{page:head}}', () => renderPageHead(project, pageEnv))
+            .replaceAll('{{page:body}}', () => renderPageBody(project, pageEnv));
+        return html
           .replace(/\{\{include:([a-z-]+)\}\}/g, (_, name: string) =>
             readFileSync(resolve(root, 'src/partials', `${name}.html`), 'utf8'),
           )
@@ -95,7 +158,8 @@ function siteConstants(): Plugin {
           })
           .replace(/\{\{(link:|url:)?([A-Z_]+)\}\}/g, (_, kind: string | undefined, key: string) =>
             kind === 'link:' ? linkAttrs(key) : kind === 'url:' ? siteUrl(get(key)) : get(key),
-          ),
+          );
+      },
     },
   };
 }
@@ -148,6 +212,7 @@ export default defineConfig({
         main: resolve(root, 'index.html'),
         projects: resolve(root, 'projects/index.html'),
         notFound: resolve(root, '404.html'),
+        ...projectPageInputs,
       },
     },
   },

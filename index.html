@@ -17,6 +17,7 @@
       content="I&rsquo;m Sanchita (Sally), a CS student at PES University building robots, voice agents and 30+ other projects. I live in a constant state of &lsquo;wait, I have an idea!&rsquo;"
     />
     {{include:head-shared}}
+    {{include:og-site-image}}
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -60,17 +61,8 @@
     <link rel="stylesheet" href="/src/styles/main.css" />
   </head>
   <body>
-    <!-- Duotone filter for Selected work media (same mapping as the About photo). -->
-    <svg class="svg-defs" aria-hidden="true" focusable="false" width="0" height="0">
-      <filter id="duotone" color-interpolation-filters="sRGB">
-        <feColorMatrix type="matrix" values=".2126 .7152 .0722 0 0  .2126 .7152 .0722 0 0  .2126 .7152 .0722 0 0  0 0 0 1 0" />
-        <feComponentTransfer>
-          <feFuncR type="table" tableValues=".047 .122 .302 .871" />
-          <feFuncG type="table" tableValues=".141 .271 .459 .780" />
-          <feFuncB type="table" tableValues=".102 .196 .361 .604" />
-        </feComponentTransfer>
-      </filter>
-    </svg>
+    <!-- Duotone filter for project media (same mapping as the About photo). -->
+    {{include:duotone-filter}}
     <header class="site-header">
       <nav class="site-nav" aria-label="Primary">
         <a href="#work">Work</a>

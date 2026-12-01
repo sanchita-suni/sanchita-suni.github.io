@@ -10,11 +10,27 @@ export interface RenderEnv {
   exists: (publicPath: string) => boolean;
 }
 
-const esc = (s: string) =>
+export const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** Escaped text with typographic apostrophes (straight in the data, curly on the page). */
-const txt = (s: string) => esc(s).replace(/(\w)'(\w)/g, '$1’$2');
+export const txt = (s: string) => esc(s).replace(/(\w)'(\w)/g, '$1’$2');
+
+/**
+ * The WebP copies (800w, 1600w) that scripts/make-web-images.mjs makes of a public image, as a
+ * srcset, plus the smallest and largest copy. Empty when there are none (e.g. in a fresh clone).
+ */
+export function webpCopies(publicPath: string, env: RenderEnv): { srcset: string; small?: string; large?: string } {
+  const copies = [800, 1600]
+    .map((w) => ({ w, path: publicPath.replace(/\.[^.]+$/, `-${w}.webp`) }))
+    .filter((c) => env.exists(c.path));
+  const url = (path: string) => env.base + path;
+  return {
+    srcset: copies.map((c) => `${url(c.path)} ${c.w}w`).join(', '),
+    small: copies.length ? url(copies[0].path) : undefined,
+    large: copies.length ? url(copies[copies.length - 1].path) : undefined,
+  };
+}
 
 /** Attributes for a project's link (see projectHref), or null when it has none. */
 function linkAttrs(p: Project, env: RenderEnv): string | null {
@@ -43,23 +59,19 @@ export function resolveMedia(p: Project, env: RenderEnv): Media {
   const poster = file(p.media?.poster ?? 'poster.jpg');
   const loop = file(p.media?.loop ?? 'loop.mp4');
   const hasPoster = env.exists(poster);
-  const copies = hasPoster
-    ? [800, 1600]
-        .map((w) => ({ w, path: poster.replace(/.[^.]+$/, `-${w}.webp`) }))
-        .filter((c) => env.exists(c.path))
-    : [];
+  const copies = hasPoster ? webpCopies(poster, env) : { srcset: '' };
   const url = (path: string) => env.base + path;
   return {
     poster: hasPoster ? url(poster) : undefined,
-    webp: copies.map((c) => `${url(c.path)} ${c.w}w`).join(', '),
-    small: copies.length ? url(copies[0].path) : hasPoster ? url(poster) : undefined,
-    large: copies.length ? url(copies[copies.length - 1].path) : hasPoster ? url(poster) : undefined,
+    webp: copies.srcset,
+    small: copies.small ?? (hasPoster ? url(poster) : undefined),
+    large: copies.large ?? (hasPoster ? url(poster) : undefined),
     loop: env.exists(loop) ? url(loop) : undefined,
     fit: p.media?.fit ?? 'cover',
   };
 }
 
-const orgPill = (p: Project) => (p.org ? `<span class="org-pill">${esc(p.org)}</span>` : '');
+export const orgPill = (p: Project) => (p.org ? `<span class="org-pill">${esc(p.org)}</span>` : '');
 
 function slideMedia(p: Project, env: RenderEnv): string {
   const m = resolveMedia(p, env);

@@ -13,3 +13,6 @@ public/about/portrait.jpg
 public/work/*/*-800.webp
 public/work/*/*-1600.webp
 public/about/*-600.webp
+
+# Project pages, generated from src/templates/project.html (see vite.config.ts).
+projects/*/index.html

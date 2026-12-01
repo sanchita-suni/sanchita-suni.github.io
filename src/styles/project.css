@@ -1,0 +1,615 @@
+/* ── Project pages (/projects/<slug>/) ──────────────────────────────────────
+   Two widths: the hero and media use the wide content width; the story reads in a narrow
+   column. One moment of motion: the cover developing from duotone into colour. */
+
+.pp {
+  --wide: 1180px;
+  --read: 720px;
+  /* Wide media inside the story breaks out of the reading column (see .pp-bleed). */
+  --wide-now: min(var(--wide), 100vw - 2 * var(--pad-x));
+  overflow-x: clip;
+  background: var(--phthalo);
+}
+
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.wide {
+  width: min(var(--wide), 100% - 2 * var(--pad-x));
+  margin-inline: auto;
+}
+
+.read {
+  width: min(var(--read), 100% - 2 * var(--pad-x));
+  margin-inline: auto;
+}
+
+/* ── Nav row: back to All projects on the left, the site nav on the right ── */
+.site-header--split {
+  justify-content: space-between;
+  gap: 16px;
+  /* Line up with the hero and cover (the wide content width). */
+  padding-inline: max(var(--pad-x), (100% - 1180px) / 2);
+}
+
+.pp-back {
+  color: var(--muted-on-green);
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.pp-back:hover {
+  color: var(--ivory);
+}
+
+/* ── Hero ── */
+.pp-hero {
+  padding-top: clamp(128px, 19vh, 200px);
+}
+
+.pp-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 22px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--rose-hi);
+}
+
+.pp-name {
+  margin: 0 0 24px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(54px, 8vw, 120px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  color: var(--gold-2);
+  background: var(--gold-brushed);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.pp-tagline {
+  max-width: 34ch;
+  margin: 0 0 44px;
+  font-size: clamp(19px, 2vw, 26px);
+  line-height: 1.35;
+  text-wrap: pretty;
+  color: var(--ivory);
+}
+
+.pp-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px 56px;
+  margin: 0 0 44px;
+  padding: 0;
+  list-style: none;
+}
+
+.pp-fact__value {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 34px;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums;
+  color: var(--ivory);
+}
+
+.pp-fact__label {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted-on-green);
+}
+
+/* ── Link buttons ── */
+.pp-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 clamp(48px, 7vh, 72px);
+  padding: 0;
+  list-style: none;
+}
+
+.pp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 20px;
+  border: 1px solid var(--dim-on-green);
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text-on-green);
+  transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.pp-btn:hover {
+  border-color: var(--muted-on-green);
+  color: var(--ivory);
+}
+
+.pp-btn--primary {
+  border-color: transparent;
+  background: var(--rose-gold);
+  color: var(--phthalo);
+}
+
+.pp-btn--primary:hover {
+  border-color: transparent;
+  color: var(--phthalo);
+  transform: translateY(-1px);
+}
+
+/* ── Cover: duotone still underneath, the colour layer (loop or still) develops on top ── */
+.pp-cover {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--phthalo-deep);
+}
+
+.pp-cover__layer {
+  position: absolute;
+  inset: 0;
+}
+
+.pp-cover__layer picture {
+  display: contents;
+}
+
+.pp-cover__layer img,
+.pp-cover__layer video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pp-cover--contain .pp-cover__layer {
+  background: #fff;
+}
+
+.pp-cover--contain .pp-cover__layer img,
+.pp-cover--contain .pp-cover__layer video {
+  object-fit: contain;
+}
+
+.pp-cover__layer--duo {
+  filter: url(#duotone);
+}
+
+.js .pp-cover__layer--color {
+  opacity: 0;
+}
+
+.js .pp-cover.is-developed .pp-cover__layer--color {
+  opacity: 1;
+  transition: opacity 2.4s cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+/* ── Quick facts: Role, Team, Stack, Status between hairlines ── */
+.pp-strip {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: 24px 32px;
+  margin-top: clamp(40px, 6vh, 64px);
+  margin-bottom: 0;
+  padding: 28px 0;
+  border-top: 1px solid var(--dim-on-green);
+  border-bottom: 1px solid var(--dim-on-green);
+}
+
+.pp-strip dt {
+  font-size: 13px;
+  color: var(--muted-on-green);
+}
+
+.pp-strip dd {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-on-green);
+}
+
+.pp-strip__members {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted-on-green);
+}
+
+.pp-strip__members a {
+  color: var(--rose-hi);
+  text-decoration: underline;
+  text-decoration-color: var(--rose);
+  text-underline-offset: 3px;
+}
+
+/* ── Story ── */
+.pp-story {
+  padding-top: clamp(72px, 11vh, 120px);
+}
+
+.pp-sec {
+  margin-bottom: clamp(64px, 9vh, 104px);
+}
+
+.pp-sec__head {
+  margin: 0 0 24px;
+  font-weight: 400;
+}
+
+.pp-sec__label {
+  display: block;
+  margin-bottom: 14px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--rose-hi);
+}
+
+.pp-sec__title {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--ivory);
+}
+
+.pp-question {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(26px, 3vw, 38px);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  color: var(--ivory);
+}
+
+.pp-gold {
+  color: var(--gold-2);
+  background: var(--gold-brushed);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.pp-body p {
+  margin: 0 0 1.1em;
+  font-size: 17px;
+  line-height: 1.65;
+  text-wrap: pretty;
+  color: var(--text-on-green);
+}
+
+.pp-body p:last-child {
+  margin-bottom: 0;
+}
+
+/* "What broke": a rose gold rule down the left. */
+.pp-sec--broke {
+  position: relative;
+  padding-left: clamp(20px, 3vw, 32px);
+}
+
+.pp-sec--broke::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--rose-lo), var(--rose) 35%, var(--rose-hi) 55%, var(--rose) 75%, var(--rose-lo));
+}
+
+/* ── Media in the story: wider than the reading column ── */
+.pp-fig,
+.pp-video,
+.pp-gallery {
+  width: var(--wide-now);
+  margin-inline: calc((100% - var(--wide-now)) / 2);
+}
+
+.pp-sec--broke .pp-fig,
+.pp-sec--broke .pp-video {
+  /* Keep the rule's inset out of the centring. */
+  margin-left: calc((100% - var(--wide-now)) / 2 - clamp(10px, 1.5vw, 16px));
+}
+
+.pp-fig {
+  margin-top: 40px;
+  margin-bottom: 0;
+}
+
+.pp-fig__frame {
+  display: block;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--phthalo-deep);
+}
+
+.pp-fig--contain .pp-fig__frame {
+  padding: clamp(8px, 1.6vw, 20px);
+  background: #fff;
+}
+
+.pp-fig picture {
+  display: contents;
+}
+
+.pp-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pp-fig figcaption,
+.pp-video figcaption {
+  max-width: var(--read);
+  margin: 14px auto 0;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--muted-on-green);
+}
+
+.pp-gallery--grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.pp-gallery .pp-fig {
+  width: auto;
+  margin: 0;
+}
+
+/* ── Video: a rose play button over the poster ── */
+.pp-video {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.pp-video__frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--phthalo-deep);
+}
+
+.pp-video__el,
+.pp-video__iframe,
+.pp-video__yt img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+}
+
+.pp-video__yt {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pp-video__play {
+  display: none;
+}
+
+.js .pp-video__play,
+.pp-video__yt .pp-video__play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  margin: auto;
+  padding: 0 0 0 4px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--rose-gold);
+  color: var(--phthalo);
+  box-shadow: 0 12px 36px rgba(12, 36, 26, 0.35);
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.js .pp-video__play:hover,
+.pp-video__yt:hover .pp-video__play {
+  transform: scale(1.06);
+}
+
+.js .pp-video__frame.is-playing .pp-video__play {
+  display: none;
+}
+
+/* ── Table ("What broke") ── */
+.pp-table {
+  margin-top: 36px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pp-table table {
+  width: 100%;
+  min-width: 320px;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.pp-table caption {
+  padding-bottom: 12px;
+  font-size: 13px;
+  text-align: left;
+  color: var(--muted-on-green);
+}
+
+.pp-table th,
+.pp-table td {
+  padding: 13px 0 13px 24px;
+  border-bottom: 1px solid var(--dim-on-green);
+  font-weight: 400;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.pp-table .is-label {
+  padding-left: 0;
+  text-align: left;
+  white-space: normal;
+  color: var(--text-on-green);
+}
+
+.pp-table thead th {
+  padding-top: 0;
+  font-size: 13px;
+  color: var(--muted-on-green);
+}
+
+.pp-table td.is-before {
+  color: var(--muted-on-green);
+}
+
+.pp-table td.is-after {
+  font-weight: 500;
+  color: var(--ivory);
+}
+
+/* ── Fine print ── */
+.pp-fine {
+  padding-top: 28px;
+  border-top: 1px solid var(--dim-on-green);
+}
+
+.pp-fine__title {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted-on-green);
+}
+
+.pp-fine ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted-on-green);
+}
+
+.pp-fine li + li {
+  margin-top: 6px;
+}
+
+/* ── Newer / older ── */
+.pp-pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: clamp(72px, 10vh, 120px);
+  padding: 32px 0;
+  border-top: 1px solid var(--dim-on-green);
+  border-bottom: 1px solid var(--dim-on-green);
+}
+
+.pp-pager__link {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pp-pager__link--older {
+  grid-column: 2;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.pp-pager__dir {
+  font-size: 13px;
+  color: var(--muted-on-green);
+}
+
+.pp-pager__name {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(24px, 3vw, 36px);
+  line-height: 1.1;
+  color: var(--gold-2);
+  background: var(--gold-brushed);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ── Phones ── */
+@media (max-width: 759px) {
+  .pp-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 20px;
+  }
+
+  .pp-facts {
+    gap: 20px 32px;
+  }
+
+  .pp-fact__value {
+    font-size: 28px;
+  }
+
+  .pp-cover {
+    border-radius: 14px;
+  }
+
+  .pp-sec--broke .pp-fig,
+  .pp-sec--broke .pp-video {
+    margin-left: calc((100% - var(--wide-now)) / 2);
+  }
+
+  .pp-gallery--grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pp-table th,
+  .pp-table td {
+    padding-left: 16px;
+    font-size: 14px;
+  }
+
+  .js .pp-video__play,
+  .pp-video__yt .pp-video__play {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .pp-cover__layer--color,
+  .js .pp-cover.is-developed .pp-cover__layer--color {
+    opacity: 1;
+    transition: none;
+  }
+
+  .pp-btn,
+  .js .pp-video__play {
+    transition: none;
+  }
+}

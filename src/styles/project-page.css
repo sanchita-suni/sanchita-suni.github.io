@@ -1,0 +1,8 @@
+/* Stylesheet entry for project pages (src/templates/project.html). */
+@import './tokens.css';
+@import './fonts.css';
+@import './base.css';
+@import './header.css';
+@import './cursor.css';
+@import './contact.css';
+@import './project.css';
