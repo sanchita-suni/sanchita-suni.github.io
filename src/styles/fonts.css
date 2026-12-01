@@ -1,0 +1,27 @@
+/* Self-hosted via Fontsource (font-display: swap). Only the latin subset is downloaded thanks to unicode-range. */
+@import '@fontsource-variable/fraunces/index.css';
+@import '@fontsource/space-grotesk/400.css';
+@import '@fontsource/space-grotesk/500.css';
+
+/*
+  Metric-compatible fallbacks: local fonts scaled to match the web fonts' widths and
+  vertical metrics, so the swap causes no layout shift.
+  (Measured against Fraunces 500 / Space Grotesk 400; overrides are divided by size-adjust.)
+*/
+@font-face {
+  font-family: "Fraunces Fallback";
+  src: local("Georgia");
+  size-adjust: 107.5%;
+  ascent-override: 91.2%;
+  descent-override: 24.2%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Space Grotesk Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Helvetica");
+  size-adjust: 108.3%;
+  ascent-override: 90.5%;
+  descent-override: 26.8%;
+  line-gap-override: 0%;
+}

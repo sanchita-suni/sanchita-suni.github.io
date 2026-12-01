@@ -1,0 +1,36 @@
+.site-header {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 10;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  padding: clamp(20px, 3.2vw, 40px) var(--pad-x);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  column-gap: clamp(14px, 2.4vw, 32px);
+  row-gap: 4px;
+}
+
+.site-nav a {
+  color: var(--muted-on-green);
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.site-nav a:hover {
+  color: var(--ivory);
+}
+
+/* Narrow phones: tighter gaps so all four links fit on one line. */
+@media (max-width: 440px) {
+  .site-nav {
+    column-gap: 20px;
+  }
+}

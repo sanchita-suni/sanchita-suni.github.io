@@ -1,0 +1,273 @@
+/* ── About ────────────────────────────────────────────────────────────────────
+   Sits on --phthalo-deep and fades into --phthalo above and below, so the page reads as one scroll.
+   Scroll flow (src/sections/about.ts): words light up as you read, the photo develops from
+   duotone into colour from the bottom up, and the "after" block fades in at the end.
+   It switches on with .is-live (added by the script, never under reduced motion); without it,
+   everything shows in its final state. */
+.about {
+  padding: 12vh var(--pad-x) 18vh;
+  background: linear-gradient(
+    180deg,
+    var(--phthalo) 0,
+    var(--phthalo-deep) 22vh,
+    var(--phthalo-deep) calc(100% - 26vh),
+    var(--phthalo) 100%
+  );
+}
+
+.about__inner {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 640px);
+  column-gap: clamp(48px, 6.7vw, 96px);
+  justify-content: center;
+}
+
+/* ── Photo ── */
+.about__figure {
+  position: sticky;
+  top: 16vh;
+  align-self: start;
+  margin: 0;
+}
+
+.about__photo {
+  --m: 100%; /* colour fully shown unless the scroll flow is live; then JS drives -18% → 100% */
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--phthalo-deep);
+}
+
+.about.is-live .about__photo {
+  --m: -18%;
+}
+
+.about__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.about__img--color {
+  -webkit-mask-image: linear-gradient(to top, #000 var(--m), transparent calc(var(--m) + 18%));
+  mask-image: linear-gradient(to top, #000 var(--m), transparent calc(var(--m) + 18%));
+}
+
+.about__caption {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted-on-green);
+  white-space: nowrap;
+}
+
+.about__line {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: var(--dim-on-green);
+}
+
+.about__line-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--rose-gold);
+  transform-origin: left center;
+}
+
+.about.is-live .about__line-fill {
+  transform: scaleX(0);
+}
+
+/* ── Text ── */
+.about__title {
+  margin: 0 0 44px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(36px, 4.4vw, 60px);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--gold-2);
+  background: var(--gold-brushed);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.about__p {
+  margin: 0 0 30px;
+  font-size: clamp(20px, 1.7vw, 24px);
+  line-height: 1.55;
+  color: var(--text-on-green);
+}
+
+.about__p:last-child {
+  margin-bottom: 0;
+}
+
+.about__p--rose {
+  color: var(--rose-hi);
+}
+
+/* Word-by-word lighting (spans added by JS). */
+.about.is-live .about__p {
+  color: var(--dim-on-green);
+}
+
+.about__p .w {
+  transition: color 0.35s ease;
+}
+
+.about__p .w.is-lit {
+  color: var(--text-on-green);
+}
+
+.about__p--rose .w.is-lit {
+  color: var(--rose-hi);
+}
+
+/* ── After block: recognitions + voice row ── */
+.about__after {
+  margin-top: 56px;
+}
+
+.about.is-live .about__after {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+/* Visible once the text is read, or whenever something inside has keyboard focus. */
+.about.is-live .about__after.is-in,
+.about.is-live .about__after:focus-within {
+  opacity: 1;
+  transform: none;
+}
+
+.recs {
+  list-style: none;
+  margin: 0;
+  padding: 24px 0 0;
+  border-top: 1px solid var(--dim-on-green);
+  display: grid;
+  gap: 16px;
+}
+
+.rec {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--muted-on-green);
+}
+
+.rec strong {
+  font-weight: 500;
+  color: var(--text-on-green);
+}
+
+.rec__badge {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--gold-3);
+  border-radius: 50%;
+  color: var(--gold-flat);
+}
+
+.rec__badge--text {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  color: var(--gold-2);
+  background: var(--gold-brushed);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.rec--link[href] .rec__text {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.rec--link[href]:hover .rec__text {
+  text-decoration-color: var(--rose);
+}
+
+/* Voice row */
+.voice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+  margin-top: 36px;
+}
+
+.voice__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 20px 6px 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rose-gold);
+  color: var(--phthalo-deep);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.voice__icon {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--phthalo);
+  color: var(--rose);
+}
+
+.voice__pause,
+.voice__btn.is-playing .voice__play {
+  display: none;
+}
+
+.voice__btn.is-playing .voice__pause {
+  display: block;
+}
+
+
+/* ── Mobile: one column, photo first ── */
+@media (max-width: 859px) {
+  .about__inner {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 56px;
+  }
+
+  .about__figure {
+    position: static;
+    width: 100%;
+    max-width: min(300px, 80vw);
+  }
+}
+
+/* Reduced motion: the scroll flow never switches on, so everything shows in its final state. */

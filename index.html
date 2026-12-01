@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sanchita Sunil: robots, voice AI and things I build</title>
+    <meta
+      name="description"
+      content="I&rsquo;m Sanchita (Sally), a CS student at PES University building robots, voice agents and 30+ other projects. I live in a constant state of &lsquo;wait, I have an idea!&rsquo;"
+    />
+    <link rel="canonical" href="{{SITE_URL}}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="{{SITE_URL}}" />
+    <meta property="og:title" content="Sanchita Sunil: robots, voice AI and things I build" />
+    <meta
+      property="og:description"
+      content="I&rsquo;m Sanchita (Sally), a CS student at PES University building robots, voice agents and 30+ other projects. I live in a constant state of &lsquo;wait, I have an idea!&rsquo;"
+    />
+    {{include:head-shared}}
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Sanchita Sunil",
+        "alternateName": "Sally",
+        "url": "{{SITE_URL}}",
+        "image": "{{SITE_URL}}og-image.png",
+        "jobTitle": "Computer science student",
+        "alumniOf": { "@type": "CollegeOrUniversity", "name": "PES University" },
+        "sameAs": [
+          "{{LINKEDIN_URL}}",
+          "{{GITHUB_URL}}",
+          "{{YOUTUBE_URL}}",
+          "{{INSTAGRAM_URL}}",
+          "{{SUBSTACK_URL}}",
+          "{{DEVTO_URL}}"
+        ]
+      }
+    </script>
+    <!-- The hero's dot portrait is drawn from this image; fetch it with the page, not after the script. -->
+    <link rel="preload" href="/hero/me-sample.webp" as="image" type="image/webp" fetchpriority="high" />
+
+    <!--
+      Runs before first paint. 'dots' puts the veil over the fallback photo (the dot portrait replaces it);
+      'intro' hides the typed tagline, unless the user prefers reduced motion. If the main script hasn't
+      booted within 3s, both are removed so the fallback photo and the full text are never stuck hidden.
+    -->
+    <script>
+      (function (d, w) {
+        var root = d.documentElement;
+        root.classList.add('js', 'dots');
+        if (w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        root.classList.add('intro');
+        w.setTimeout(function () {
+          if (!w.__heroBooted) root.classList.remove('intro', 'dots');
+        }, 3000);
+      })(document, window);
+    </script>
+
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <!-- Duotone filter for Selected work media (same mapping as the About photo). -->
+    <svg class="svg-defs" aria-hidden="true" focusable="false" width="0" height="0">
+      <filter id="duotone" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values=".2126 .7152 .0722 0 0  .2126 .7152 .0722 0 0  .2126 .7152 .0722 0 0  0 0 0 1 0" />
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues=".047 .122 .302 .871" />
+          <feFuncG type="table" tableValues=".141 .271 .459 .780" />
+          <feFuncB type="table" tableValues=".102 .196 .361 .604" />
+        </feComponentTransfer>
+      </filter>
+    </svg>
+    <header class="site-header">
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#work">Work</a>
+        <a href="#log">Build log</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero__media" aria-hidden="true">
+          <img
+            class="hero__photo hero__photo--duotone"
+            src="/hero/me-duotone.webp"
+            srcset="/hero/me-duotone-1200.webp 1200w, /hero/me-duotone.webp 2400w"
+            sizes="100vw"
+            alt=""
+            decoding="async"
+          />
+          <div class="hero__veil"></div>
+          <canvas class="hero__dots"></canvas>
+          <div class="hero__scrim"></div>
+        </div>
+
+        <div class="hero__content">
+          <h1 class="hero__title" id="hero-title">Sanchita<br />Sunil</h1>
+          <p class="hero__tagline">
+            I live in a constant state of
+            <span class="idea"
+              ><span class="visually-hidden">“wait, I have an idea!”</span
+              ><span class="idea__typed" aria-hidden="true">“wait, I have an idea!”</span></span
+            >
+          </p>
+          <p class="hero__note">
+            This is where they end up.
+            <a class="hero__down" href="#work" aria-label="Jump to work">
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+                <path d="M8 2.5v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </p>
+        </div>
+      </section>
+
+      <a class="skip-link" href="#log">Skip project slideshow</a>
+      <section class="work" id="work" aria-labelledby="work-title">
+        <div class="work__sticky">
+          <div class="work__head">
+            <h2 class="work__title" id="work-title">Selected work</h2>
+            <p class="work__count">
+              <span class="work__counter"><span class="work__current">01</span> / {{work:count}}</span>
+              <span class="work__order">latest first</span>
+            </p>
+          </div>
+          <div class="work__progress" aria-hidden="true"><span class="work__progress-fill"></span></div>
+          <ul class="work__track">{{work:slides}}
+          </ul>
+        </div>
+      </section>
+
+      <!-- Placeholder until the Build log section is built. -->
+      <section class="placeholder" id="log" aria-label="Build log">
+        <p class="placeholder__label">Coming soon</p>
+      </section>
+
+      <section class="about" id="about" aria-labelledby="about-title">
+        <div class="about__inner">
+          <figure class="about__figure">
+            <div class="about__photo">
+              <img
+                class="about__img about__img--duo"
+                src="/about/portrait-duotone.webp"
+                srcset="/about/portrait-duotone-600.webp 600w, /about/portrait-duotone.webp 900w"
+                sizes="300px"
+                width="900"
+                height="1125"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+              <img
+                class="about__img about__img--color"
+                src="/about/portrait-color.webp"
+                srcset="/about/portrait-color-600.webp 600w, /about/portrait-color.webp 900w"
+                sizes="300px"
+                width="900"
+                height="1125"
+                alt="Sanchita in a peach top and jeans, smiling, standing on a lawn under trees"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <figcaption class="about__caption">
+              <span>Sanchita, in colour</span>
+              <span class="about__line" aria-hidden="true"><span class="about__line-fill"></span></span>
+            </figcaption>
+          </figure>
+
+          <div class="about__text">
+            <h2 class="about__title" id="about-title">It started on Sundays, carrying the toolbox for my dad.</h2>
+
+            <div class="about__body">
+              <p class="about__p">
+                Most weekends as a kid, I was my dad&rsquo;s helper, handing him tools while we fixed things around the
+                house. I grew up buried in fantasy books, with two engineers for parents, and this was the closest thing
+                to real magic: learning how things work, then bringing them to life with my own hands.
+              </p>
+              <p class="about__p">
+                Now I&rsquo;m a third-year CS student at PES University in Bangalore. Until October I was a Developer
+                Advocate Intern at Murf AI, building voice agents. I&rsquo;ve built 30+ projects across the stack, and
+                these days most of them turn into robots. I&rsquo;m heading toward Physical AI.
+              </p>
+              <p class="about__p about__p--rose">
+                When I&rsquo;m not building, I&rsquo;m dancing Bharatanatyam with Team Sanskrithi, painting, running, or
+                co-heading Aikya, our social service club.
+              </p>
+            </div>
+
+            <div class="about__after">
+              <ul class="recs">
+                <li class="rec">
+                  <span class="rec__badge rec__badge--text">2nd</span>
+                  <span class="rec__text"><strong>Murf Voice Agent Hackathon</strong>, Techfest IIT Bombay</span>
+                </li>
+                {{#if OPENCLAW_POST_URL}}<li><a class="rec rec--link" {{link:OPENCLAW_POST_URL}}>{{else}}<li class="rec">{{/if}}
+                    <span class="rec__badge">
+                      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                        <path d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.6l-5.3 2.9 1.1-5.9-4.4-4.1 6-.8z" fill="currentColor" />
+                      </svg>
+                    </span>
+                    <span class="rec__text"><strong>Featured by OpenClaw</strong> for my voice agent that orders dinner</span>
+                {{#if OPENCLAW_POST_URL}}</a></li>{{else}}</li>{{/if}}
+                <li class="rec">
+                  <span class="rec__badge">
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                      <path d="M2.5 9.5 12 5l9.5 4.5L12 14z M6.5 11.5v4c0 1.4 2.5 2.8 5.5 2.8s5.5-1.4 5.5-2.8v-4 M21.5 9.5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
+                    </svg>
+                  </span>
+                  <span class="rec__text"><strong>Distinction award</strong>, every semester at PES University</span>
+                </li>
+              </ul>
+
+              {{#if INTRO_AUDIO_URL}}
+              <div class="voice">
+                <button class="voice__btn" type="button" data-cursor="hear me" data-src="{{url:INTRO_AUDIO_URL}}">
+                  <span class="voice__icon" aria-hidden="true">
+                    <svg class="voice__play" viewBox="0 0 16 16" width="12" height="12" focusable="false"><path d="M5 3.2v9.6L12.6 8z" fill="currentColor" /></svg>
+                    <svg class="voice__pause" viewBox="0 0 16 16" width="12" height="12" focusable="false"><path d="M4.5 3h2.4v10H4.5zM9.1 3h2.4v10H9.1z" fill="currentColor" /></svg>
+                  </span>
+                  <span class="voice__label">Hear it from me</span>
+                </button>
+              </div>
+              {{/if}}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {{include:contact}}
+    </main>
+
+    <div class="cursor" aria-hidden="true">
+      <div class="cursor__dot"></div>
+      <div class="cursor__ring"><span class="cursor__label"></span></div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="/src/sections/index.ts"></script>
+  </body>
+</html>

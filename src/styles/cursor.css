@@ -1,0 +1,113 @@
+/* Custom cursor: only switched on (via .has-cursor on <html>) for (hover: hover) and (pointer: fine). */
+.cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1000;
+  pointer-events: none;
+  display: none;
+  will-change: transform;
+}
+
+.has-cursor .cursor {
+  display: block;
+}
+
+.has-cursor,
+.has-cursor * {
+  cursor: none !important;
+}
+
+/* The dot is drawn at its largest size (36px) and scaled down, so state changes stay on the compositor. */
+.cursor__dot {
+  position: absolute;
+  left: -18px;
+  top: -18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  transform: scale(0.3333);
+  opacity: 0;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.cursor__dot::before,
+.cursor__dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transition: opacity 0.25s ease;
+}
+
+.cursor__dot::before {
+  background: var(--rose-gold);
+}
+
+.cursor__dot::after {
+  background: rgba(227, 164, 151, 0.32);
+  opacity: 0;
+}
+
+.cursor.is-visible .cursor__dot {
+  opacity: 1;
+}
+
+.cursor[data-state="link"] .cursor__dot {
+  transform: scale(1);
+}
+
+.cursor[data-state="link"] .cursor__dot::before {
+  opacity: 0;
+}
+
+.cursor[data-state="link"] .cursor__dot::after {
+  opacity: 1;
+}
+
+
+/* Labelled state (any element with data-cursor="..."): a 70px rose ring with the label inside.
+   The soft rose glow here is the one shadow the design allows. */
+.cursor__ring {
+  position: absolute;
+  left: -35px;
+  top: -35px;
+  width: 70px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--rose-hi);
+  border-radius: 50%;
+  background: rgba(12, 36, 26, 0.78); /* --phthalo-deep, so the label stays readable over text */
+  box-shadow: 0 0 18px rgba(227, 164, 151, 0.35), inset 0 0 14px rgba(227, 164, 151, 0.18);
+  opacity: 0;
+  transform: scale(0.4);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.cursor__label {
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--rose-hi);
+  white-space: nowrap;
+}
+
+.cursor.is-visible[data-state="label"] .cursor__ring {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.cursor[data-state="label"] .cursor__dot {
+  transform: scale(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor__ring,
+  .cursor__dot,
+  .cursor__dot::before,
+  .cursor__dot::after {
+    transition-duration: 0.01ms;
+  }
+}

@@ -1,0 +1,11 @@
+@import './tokens.css';
+@import './fonts.css';
+@import './base.css';
+@import './header.css';
+@import './hero.css';
+@import './cursor.css';
+@import './sections.css';
+@import './work.css';
+@import './about.css';
+@import './contact.css';
+/* Future sections: add their stylesheets here. */

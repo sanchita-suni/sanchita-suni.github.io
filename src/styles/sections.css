@@ -1,0 +1,15 @@
+/* Placeholders for #work and #log until those sections are built. */
+.placeholder {
+  min-height: 40vh;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--pad-x);
+  background: var(--phthalo);
+}
+
+.placeholder__label {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--muted-on-green);
+}

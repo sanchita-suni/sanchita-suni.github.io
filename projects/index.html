@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Everything I&rsquo;ve built · Sanchita Sunil</title>
+    <meta name="description" content="Everything Sanchita Sunil has built: robots, hardware, voice agents, computer vision and software." />
+    <link rel="canonical" href="{{SITE_URL}}projects/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="{{SITE_URL}}projects/" />
+    <meta property="og:title" content="Everything I&rsquo;ve built · Sanchita Sunil" />
+    <meta property="og:description" content="Everything Sanchita Sunil has built: robots, hardware, voice agents, computer vision and software." />
+    {{include:head-shared}}
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+    <link rel="stylesheet" href="/src/styles/projects-page.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="site-nav" aria-label="Primary">
+        <a href="../#work">Work</a>
+        <a href="../#log">Build log</a>
+        <a href="../#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="allp" aria-labelledby="allp-title">
+        <h1 class="allp__title" id="allp-title">Everything I&rsquo;ve built</h1>
+        <p class="allp__intro">
+          Latest first. Hover a project to peek, click to open it. The robots still on my bench live in the
+          <a href="../#log">build log</a>.
+        </p>
+
+        <div class="chips" role="group" aria-label="Filter projects by category">
+          {{projects:chips}}
+        </div>
+        <p class="visually-hidden" role="status" id="allp-status"></p>
+
+        <ul class="plist">{{projects:rows}}
+        </ul>
+      </section>
+
+      {{include:contact}}
+    </main>
+
+    <div class="preview" aria-hidden="true"><img alt="" decoding="async" /></div>
+    <div class="cursor" aria-hidden="true">
+      <div class="cursor__dot"></div>
+      <div class="cursor__ring"><span class="cursor__label"></span></div>
+    </div>
+
+    <script type="module" src="/src/projects.ts"></script>
+  </body>
+</html>

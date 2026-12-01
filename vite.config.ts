@@ -1,0 +1,144 @@
+import { defineConfig, type Plugin } from 'vite';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as site from './src/site.config.ts';
+import { PROJECTS } from './src/data/projects.ts';
+import { featuredCount, projectCount, renderChips, renderRows, renderSlides, type RenderEnv } from './src/data/render.ts';
+
+// The site is served from the root of https://sanchita-suni.github.io/. To build for a sub-path
+// instead (e.g. a project site), override it: BASE_PATH=/my-repo/ npm run build
+const base = process.env.BASE_PATH ?? '/';
+
+const root = fileURLToPath(new URL('.', import.meta.url));
+const publicFile = (p: string) => existsSync(resolve(root, 'public', p.replace(/^\//, '')));
+
+// The source photos are only inputs for `npm run hero:images` / `npm run about:images`.
+// Don't publish the full-size originals along with the site.
+function dropSourcePhotos(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'drop-source-photos',
+    apply: 'build',
+    configResolved(c) {
+      outDir = c.build.outDir;
+    },
+    closeBundle() {
+      for (const f of ['hero/me.jpg', 'about/portrait.jpg']) rmSync(resolve(outDir, f), { force: true });
+    },
+  };
+}
+
+// Fills the HTML pages at build time (and on every dev request):
+//   {{include:NAME}}    the partial src/partials/NAME.html (e.g. the shared Contact section)
+//   {{#if KEY}}A{{else}}B{{/if}}   A when the site.config.ts value KEY is set (for a site file
+//                       such as "/resume.pdf": when it exists in public/), otherwise B (optional)
+//   {{work:slides}}     Selected work slides; {{work:count}} their number
+//   {{projects:chips}}, {{projects:rows}}, {{projects:count}}   the All projects page
+//   {{KEY}}             a value from src/site.config.ts
+//   {{link:KEY}}        link attributes (href, plus target/rel for external links)
+//   {{url:KEY}}         a site file's URL with the base prefixed
+const renderEnv: RenderEnv = { base, exists: publicFile };
+
+function siteConstants(): Plugin {
+  const values = site as Record<string, string>;
+  const get = (key: string) => {
+    if (!(key in values)) throw new Error(`The HTML uses ${key}, which src/site.config.ts doesn't define`);
+    return values[key];
+  };
+  const isSet = (key: string) => {
+    const v = get(key);
+    return v.startsWith('/') ? publicFile(v) : v !== '';
+  };
+  const siteUrl = (v: string) => base + v.replace(/^\//, '');
+  const linkAttrs = (key: string) => {
+    const url = get(key);
+    if (!url) throw new Error(`{{link:${key}}} is empty; wrap it in {{#if ${key}}}…{{/if}}`);
+    if (/^https?:\/\//.test(url)) return `href="${url}" target="_blank" rel="noopener"`;
+    // Site file (e.g. /resume.pdf): prefix the base; open in a new tab too.
+    return `href="${siteUrl(url)}" target="_blank" rel="noopener"`;
+  };
+  return {
+    name: 'site-constants',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html) =>
+        html
+          .replace(/\{\{include:([a-z-]+)\}\}/g, (_, name: string) =>
+            readFileSync(resolve(root, 'src/partials', `${name}.html`), 'utf8'),
+          )
+          .replace(
+            /\{\{#if ([A-Z_]+)\}\}([\s\S]*?)(?:\{\{else\}\}([\s\S]*?))?\{\{\/if\}\}/g,
+            (_, key: string, yes: string, no = '') => (isSet(key) ? yes : no),
+          )
+          .replace(/\{\{(work|projects):([a-z]+)\}\}/g, (_, group: string, what: string) => {
+            const render: Record<string, () => string> = {
+              'work:slides': () => renderSlides(renderEnv),
+              'work:count': () => String(featuredCount()).padStart(2, '0'),
+              'projects:chips': () => renderChips(),
+              'projects:rows': () => renderRows(renderEnv),
+              'projects:count': () => String(projectCount()),
+            };
+            const f = render[`${group}:${what}`];
+            if (!f) throw new Error(`Unknown token {{${group}:${what}}}`);
+            return f();
+          })
+          .replace(/\{\{(link:|url:)?([A-Z_]+)\}\}/g, (_, kind: string | undefined, key: string) =>
+            kind === 'link:' ? linkAttrs(key) : kind === 'url:' ? siteUrl(get(key)) : get(key),
+          ),
+    },
+  };
+}
+
+// Preload the two above-the-fold font files (Fraunces, Space Grotesk 400; latin subset), so they
+// download alongside the CSS instead of after it.
+function preloadFonts(): Plugin {
+  const wanted = [/fraunces-latin-wght-normal-.*\.woff2$/, /space-grotesk-latin-400-normal-.*\.woff2$/];
+  return {
+    name: 'preload-fonts',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (_html, ctx) =>
+        Object.keys(ctx.bundle ?? {})
+          .filter((f) => wanted.some((re) => re.test(f)))
+          .map((f) => ({
+            tag: 'link',
+            attrs: { rel: 'preload', href: base + f, as: 'font', type: 'font/woff2', crossorigin: '' },
+            injectTo: 'head' as const,
+          })),
+    },
+  };
+}
+
+// sitemap.xml: the home page, All projects, and every project page that exists (page: true).
+function sitemap(): Plugin {
+  return {
+    name: 'sitemap',
+    apply: 'build',
+    generateBundle() {
+      const paths = ['', 'projects/', ...PROJECTS.filter((p) => p.page).map((p) => `projects/${p.slug}/`)];
+      const urls = paths.map((p) => `  <url>\n    <loc>${site.SITE_URL}${p}</loc>\n  </url>`).join('\n');
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sitemap.xml',
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+      });
+    },
+  };
+}
+
+export default defineConfig({
+  base,
+  plugins: [siteConstants(), preloadFonts(), sitemap(), dropSourcePhotos()],
+  build: {
+    target: 'es2020',
+    rollupOptions: {
+      input: {
+        main: resolve(root, 'index.html'),
+        projects: resolve(root, 'projects/index.html'),
+        notFound: resolve(root, '404.html'),
+      },
+    },
+  },
+});

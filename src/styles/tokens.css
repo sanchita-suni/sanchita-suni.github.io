@@ -1,0 +1,25 @@
+:root {
+  --phthalo: #133524;        /* main background */
+  --phthalo-deep: #0C241A;   /* shadows, depth */
+  --phthalo-mid: #2E5A47;    /* duotone midtone */
+  --gold-1: #CDB27D;
+  --gold-2: #E6D3A5;
+  --gold-3: #C9AD76;         /* brushed gold */
+  --gold-flat: #D6BE8A;      /* gold where a gradient won't work (dots) */
+  --rose: #E3A497;
+  --rose-hi: #F2C4B8;
+  --rose-lo: #C98172;        /* rose gold */
+  --ivory: #F4EEE0;
+  --text-on-green: #DCE6E0;
+  --muted-on-green: #9DB8AC;
+  --dim-on-green: #2C5242;   /* unlit text, hairlines */
+
+  /* Each family falls back to a metric-adjusted local font first (see fonts.css), so the swap doesn't shift layout. */
+  --font-display: "Fraunces Variable", "Fraunces Fallback", Georgia, serif;
+  --font-ui: "Space Grotesk", "Space Grotesk Fallback", system-ui, sans-serif;
+
+  --gold-brushed: linear-gradient(100deg, var(--gold-1), var(--gold-2) 45%, var(--gold-3));
+  --rose-gold: linear-gradient(115deg, var(--rose-lo) 0%, var(--rose) 40%, var(--rose-hi) 55%, var(--rose) 70%, var(--rose-lo) 100%);
+
+  --pad-x: clamp(24px, 6vw, 96px);
+}

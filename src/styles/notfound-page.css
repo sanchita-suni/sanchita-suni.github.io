@@ -1,0 +1,51 @@
+/* Stylesheet entry for the 404 page (404.html). */
+@import './tokens.css';
+@import './fonts.css';
+@import './base.css';
+@import './header.css';
+
+.nf {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 28px;
+  padding: 120px var(--pad-x) 80px;
+  background: linear-gradient(180deg, var(--phthalo), var(--phthalo-deep));
+}
+
+.nf__code {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  color: var(--muted-on-green);
+}
+
+.nf__title {
+  max-width: 14ch;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(46px, 7vw, 104px);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--gold-2);
+  background: var(--gold-brushed);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.nf__home {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: var(--rose-gold);
+  color: var(--phthalo);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+}

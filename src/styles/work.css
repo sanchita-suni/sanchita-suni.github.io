@@ -1,0 +1,450 @@
+/* ── Selected work ────────────────────────────────────────────────────────────
+   Three layouts:
+   - default (no JS, and phones): a native horizontal scroller with snap points
+   - .is-pinned (JS, ≥860px, no reduced motion): the section is tall, its inner wrapper is
+     sticky, and scrolling the page moves the track sideways (src/sections/work.ts)
+   - prefers-reduced-motion: a plain vertical stack, full colour */
+
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--pad-x);
+  z-index: 20;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--ivory);
+  color: var(--phthalo);
+  font-size: 14px;
+  font-weight: 500;
+  transform: translateY(16px);
+}
+
+/* It sits at the top of Selected work; invisible until it has keyboard focus. */
+.skip-link:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+  clip-path: inset(50%);
+}
+
+.work {
+  /* Slide width: 70vw, capped at 960px and by the viewport height so a slide always fits. */
+  --slide-w: min(960px, 70vw, calc((100vh - 230px) * 16 / 9));
+  --slide-h: calc(var(--slide-w) * 9 / 16);
+  padding: 14vh 0 12vh;
+  background: var(--phthalo);
+}
+
+.work__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 var(--pad-x);
+  margin-bottom: 22px;
+}
+
+.work__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(40px, 5vw, 72px);
+  line-height: 1;
+  letter-spacing: -0.025em;
+  color: var(--gold-2);
+  background: var(--gold-brushed);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.work__count {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  margin: 0 0 4px;
+  white-space: nowrap;
+}
+
+.work__counter {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--muted-on-green);
+}
+
+.work__current {
+  color: var(--ivory);
+}
+
+.work__order {
+  font-size: 13px;
+  color: var(--muted-on-green);
+}
+
+.work__progress {
+  position: relative;
+  height: 2px;
+  margin: 0 var(--pad-x) 36px;
+  background: var(--dim-on-green);
+  overflow: hidden;
+}
+
+.work__progress-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--rose-gold);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* ── Track ── */
+.work__track {
+  position: relative;
+  display: flex;
+  gap: 32px;
+  margin: 0;
+  padding: 0 var(--pad-x);
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 var(--pad-x);
+  scrollbar-width: none;
+}
+
+.work__track::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Slide ── */
+.slide {
+  position: relative;
+  flex: none;
+  width: var(--slide-w);
+  height: var(--slide-h);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--phthalo-deep);
+  scroll-snap-align: start;
+}
+
+.slide__media,
+.slide__layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* <picture> only chooses the file; the <img> inside is laid out as if it were a direct child. */
+.slide__layer picture {
+  display: contents;
+}
+
+.slide__layer img,
+.slide__layer video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.slide__media--contain .slide__layer {
+  background: #fff;
+}
+
+.slide__media--contain .slide__layer img,
+.slide__media--contain .slide__layer video {
+  object-fit: contain;
+}
+
+.slide__layer--duo {
+  filter: url(#duotone);
+}
+
+.slide__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgba(12, 36, 26, 0.96) 0%, rgba(12, 36, 26, 0.78) 34%, transparent 64%),
+    linear-gradient(to right, rgba(12, 36, 26, 0.55) 0%, transparent 55%);
+}
+
+/* Fallbacks when a project has no media yet */
+.slide__dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, var(--gold-flat) 1.15px, transparent 1.75px);
+  background-size: 12px 12px;
+  opacity: 0.6;
+  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 68% 38%, #000 0, rgba(0, 0, 0, 0.35) 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 60% 70% at 68% 38%, #000 0, rgba(0, 0, 0, 0.35) 55%, transparent 100%);
+}
+
+.slide__wave {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Copy, over the media (bottom left) */
+.slide__copy {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  bottom: 40px;
+}
+
+.slide__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--rose-hi);
+}
+
+
+.slide__name {
+  width: fit-content;
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(34px, 4.2vw, 60px);
+  line-height: 1;
+  letter-spacing: -0.025em;
+  color: var(--gold-2);
+  background: var(--gold-brushed);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.slide__tagline {
+  max-width: 40ch;
+  margin: 0 0 20px;
+  font-size: clamp(16px, 1.5vw, 20px);
+  line-height: 1.4;
+  color: var(--ivory);
+}
+
+.slide__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 36px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.fact__value {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.1;
+  color: var(--ivory);
+}
+
+.fact__label {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--muted-on-green);
+}
+
+.slide__link {
+  font-size: 15px;
+  color: var(--rose-hi);
+  text-decoration: underline;
+  text-decoration-color: var(--rose);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+/* ── End card ── */
+.slide--end {
+  width: min(620px, 60vw);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 56px;
+  background: transparent;
+  border: 1.5px solid var(--dim-on-green);
+}
+
+.end__title {
+  margin: 0 0 16px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(36px, 4vw, 58px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--gold-2);
+  background: var(--gold-brushed);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.end__text {
+  max-width: 42ch;
+  margin: 0 0 28px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--muted-on-green);
+}
+
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: var(--rose-gold);
+  color: var(--phthalo);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* Medium widths: a little less inset so the copy fits the smaller slides. */
+@media (max-width: 1180px) {
+  .slide__copy {
+    left: 28px;
+    right: 28px;
+    bottom: 26px;
+  }
+
+  .slide__tagline,
+  .slide__facts {
+    margin-bottom: 14px;
+  }
+
+  .fact__value {
+    font-size: 20px;
+  }
+}
+
+/* ── Pinned (scroll-driven) mode ── */
+.work.is-pinned {
+  padding: 0;
+}
+
+.work.is-pinned .work__sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.work.is-pinned .work__track {
+  width: max-content;
+  overflow: visible;
+  scroll-snap-type: none;
+  will-change: transform;
+}
+
+.work.is-pinned .slide {
+  will-change: transform, opacity;
+}
+
+.work.is-pinned .slide__layer--color,
+.work.is-pinned .slide__copy {
+  will-change: opacity, transform;
+}
+
+/* ── Phones: swipe scroller, media above copy, full colour ── */
+@media (max-width: 859px) {
+  .work {
+    --slide-w: 84vw;
+    padding: 12vh 0 10vh;
+  }
+
+  .work__track {
+    padding: 0 8vw;
+    scroll-padding: 0;
+  }
+
+  .slide {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    scroll-snap-align: center;
+  }
+
+  .slide__media {
+    position: relative;
+    inset: auto;
+    aspect-ratio: 4 / 3;
+    flex: none;
+  }
+
+  .slide__shade {
+    display: none;
+  }
+
+  .slide__copy {
+    position: static;
+    padding: 22px 20px 26px;
+  }
+
+  .slide__name {
+    font-size: 34px;
+  }
+
+  .fact__value {
+    font-size: 20px;
+  }
+
+  .slide__facts {
+    gap: 12px 24px;
+  }
+
+  .slide--end {
+    width: 84vw;
+    padding: 40px 28px;
+  }
+}
+
+/* ── Reduced motion: vertical stack, full colour, copy visible ── */
+@media (prefers-reduced-motion: reduce) {
+  .work__track {
+    flex-direction: column;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .slide,
+  .slide--end {
+    width: min(960px, 100%);
+  }
+
+  .slide--end {
+    height: auto;
+  }
+
+  .work__counter,
+  .work__progress {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (min-width: 860px) {
+  .slide:not(.slide--end) {
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+}

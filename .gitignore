@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+Thumbs.db
+
+# Full-size source photos: inputs for `npm run hero:images` / `npm run about:images` only.
+# The site publishes the processed versions, never these.
+public/hero/me.jpg
+public/about/portrait.jpg
+
+# Made by scripts/make-web-images.mjs on every build.
+public/work/*/*-800.webp
+public/work/*/*-1600.webp
+public/about/*-600.webp

@@ -1,0 +1,25 @@
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="contact__inner">
+    <h2 class="contact__title" id="contact-title">Got an idea? I probably have one too.</h2>
+
+    <p class="contact__email-row">
+      <a class="contact__email" href="mailto:{{EMAIL}}" data-cursor="copy">{{EMAIL}}</a>
+      <span class="contact__hint">click to copy</span>
+    </p>
+
+    <ul class="contact__links">
+      <li><a {{link:LINKEDIN_URL}} data-cursor="open">LinkedIn</a></li>
+      <li><a {{link:GITHUB_URL}} data-cursor="open">GitHub</a></li>
+      <li><a {{link:YOUTUBE_URL}} data-cursor="open">YouTube</a></li>
+      <li><a {{link:INSTAGRAM_URL}} data-cursor="open">Instagram</a></li>
+      <li><a {{link:SUBSTACK_URL}} data-cursor="open">Substack</a></li>
+      <li><a {{link:DEVTO_URL}} data-cursor="open">Dev.to</a></li>
+      {{#if RESUME_URL}}<li><a {{link:RESUME_URL}} data-cursor="open">Resume (PDF)</a></li>{{/if}}
+    </ul>
+  </div>
+
+  <footer class="site-footer">
+    <p>Last updated Nov 2026.</p>
+    <a href="#top" data-cursor="up">Back to top</a>
+  </footer>
+</section>
