@@ -23,6 +23,7 @@ for (const slug of existsSync(workDir) ? readdirSync(workDir) : []) {
   if (!statSync(dir).isDirectory()) continue;
   for (const f of readdirSync(dir)) {
     if (!/\.(jpe?g|png)$/i.test(f)) continue;
+    if (/^og\./.test(f)) continue; // link-preview cards are used as they are
     const name = f.replace(/\.[^.]+$/, '');
     for (const w of [800, 1600]) jobs.push({ src: join(dir, f), out: join(dir, `${name}-${w}.webp`), w, q: 78 });
   }

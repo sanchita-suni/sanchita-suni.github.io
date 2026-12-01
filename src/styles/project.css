@@ -63,7 +63,10 @@
 }
 
 .pp-name {
-  margin: 0 0 24px;
+  /* The gold is a background clipped to the text, so give descenders (y, g) room inside the box;
+     the margin shrinks by the same amount, so the layout doesn't move. */
+  margin: 0 0 calc(24px - 0.12em);
+  padding-bottom: 0.12em;
   font-family: var(--font-display);
   font-weight: 500;
   font-size: clamp(54px, 8vw, 120px);
@@ -189,6 +192,32 @@
 
 .pp-cover__layer--duo {
   filter: url(#duotone);
+}
+
+/* Vertical media: shown whole in the middle, with a blurred, darkened copy filling the sides.
+   The develop (duotone to colour) applies to the sharp centre layers only. */
+.pp-cover--portrait {
+  background: var(--phthalo-deep);
+}
+
+.pp-cover__backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.pp-cover__backdrop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.2);
+  filter: blur(28px) brightness(0.45);
+}
+
+.pp-cover--portrait .pp-cover__layer img,
+.pp-cover--portrait .pp-cover__layer video {
+  object-fit: contain;
 }
 
 .js .pp-cover__layer--color {
@@ -368,15 +397,50 @@
   color: var(--muted-on-green);
 }
 
-.pp-gallery--grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-}
-
 .pp-gallery .pp-fig {
   width: auto;
   margin: 0;
+}
+
+/* Several items of mixed shapes: two columns; tall items (phone screens) take one column at a
+   fixed height, wide ones (diagrams, renders) span both. One column on phones. */
+.pp-gallery--grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px 24px;
+  align-items: start;
+}
+
+.pp-gallery--grid .pp-fig--wide {
+  grid-column: 1 / -1;
+}
+
+.pp-gallery--grid .pp-fig__frame {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.pp-gallery--grid .pp-fig--tall .pp-fig__frame {
+  height: min(76vh, 720px);
+}
+
+.pp-gallery--grid .pp-fig--tall img,
+.pp-gallery--grid .pp-fig--tall video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pp-gallery--grid .pp-fig--wide img {
+  width: auto;
+  max-width: 100%;
+  max-height: min(70vh, 640px);
+}
+
+.pp-loop {
+  display: block;
+  width: 100%;
 }
 
 /* ── Video: a rose play button over the poster ── */
@@ -439,6 +503,18 @@
 
 .js .pp-video__frame.is-playing .pp-video__play {
   display: none;
+}
+
+/* Vertical (9:16) video: centred at a sensible size instead of the full width. */
+.pp-video--portrait {
+  width: auto;
+  margin-inline: 0;
+}
+
+.pp-video--portrait .pp-video__frame {
+  width: min(420px, 100%, 80vh * 9 / 16);
+  aspect-ratio: 9 / 16;
+  margin-inline: auto;
 }
 
 /* ── Table ("What broke") ── */

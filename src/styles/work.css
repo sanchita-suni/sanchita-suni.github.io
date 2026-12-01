@@ -166,6 +166,31 @@
   filter: url(#duotone);
 }
 
+/* Vertical media: shown whole in the middle, with a blurred, darkened copy filling the sides. */
+.slide__media--portrait {
+  background: var(--phthalo-deep);
+}
+
+.slide__backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.slide__backdrop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.2);
+  filter: blur(28px) brightness(0.45);
+}
+
+.slide__media--portrait .slide__layer img,
+.slide__media--portrait .slide__layer video {
+  object-fit: contain;
+}
+
 .slide__shade {
   position: absolute;
   inset: 0;
@@ -213,7 +238,9 @@
 
 .slide__name {
   width: fit-content;
-  margin: 0 0 10px;
+  /* Room for descenders inside the gold-clipped box; the margin shrinks to match. */
+  margin: 0 0 calc(10px - 0.12em);
+  padding-bottom: 0.12em;
   font-family: var(--font-display);
   font-weight: 500;
   font-size: clamp(34px, 4.2vw, 60px);

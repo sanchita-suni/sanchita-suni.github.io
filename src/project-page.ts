@@ -70,11 +70,27 @@ function initVideos(): void {
   }
 }
 
+// ── Silent loops in figures (GIF stand-ins): play only while on screen, never under reduced motion ──
+function initLoops(): void {
+  if (reduced) return; // they stay on their poster still
+  const io = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      const v = target as HTMLVideoElement;
+      if (isIntersecting) {
+        if (!v.getAttribute('src') && v.dataset.src) v.src = v.dataset.src;
+        v.play().catch(() => {});
+      } else v.pause();
+    }
+  });
+  for (const v of document.querySelectorAll<HTMLVideoElement>('video.pp-loop')) io.observe(v);
+}
+
 for (const init of [
   () => finePointer && new Cursor(document.querySelector<HTMLElement>('.cursor')!, new Ticker(), reduced),
   () => initContact(finePointer),
   initCover,
   initVideos,
+  initLoops,
 ]) {
   try {
     init();

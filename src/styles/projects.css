@@ -228,7 +228,8 @@
   background: #fff;
 }
 
-.preview.is-contain img {
+.preview.is-contain img,
+.preview.is-portrait img {
   object-fit: contain;
 }
 

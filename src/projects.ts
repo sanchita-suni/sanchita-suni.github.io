@@ -93,6 +93,7 @@ function initPreview(): void {
       if (e.pointerType === 'touch') return;
       if (img.getAttribute('src') !== row.dataset.poster) img.src = row.dataset.poster ?? '';
       preview.classList.toggle('is-contain', row.dataset.fit === 'contain');
+      preview.classList.toggle('is-portrait', row.dataset.fit === 'portrait');
       if (!on) {
         // Appear at the cursor rather than sliding in from the last row.
         target(e.clientX, e.clientY);

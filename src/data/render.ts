@@ -48,7 +48,7 @@ interface Media {
   /** The largest WebP copy, else the poster (for a video's poster frame). */
   large?: string;
   loop?: string;
-  fit: 'cover' | 'contain';
+  fit: 'cover' | 'contain' | 'portrait';
 }
 
 /** Rendered widths of the slide media (see --slide-w in work.css). */
@@ -94,8 +94,14 @@ function slideMedia(p: Project, env: RenderEnv): string {
   const color = m.loop
     ? `<video muted playsinline loop preload="none"${m.large ? ` poster="${m.large}"` : ''} data-src="${m.loop}"></video>`
     : img;
-  const contain = m.fit === 'contain' ? ' slide__media--contain' : '';
-  return `<div class="slide__media${contain}" aria-hidden="true">
+  const fit = m.fit === 'cover' ? '' : ` slide__media--${m.fit}`;
+  // Portrait media: a blurred, darkened copy of the still fills the sides of the 16:9 frame.
+  const backdrop =
+    m.fit === 'portrait' && m.small
+      ? `<div class="slide__backdrop"><img src="${m.small}" alt="" loading="lazy" decoding="async" /></div>`
+      : '';
+  return `<div class="slide__media${fit}" aria-hidden="true">
+              ${backdrop}
               ${m.poster ? `<div class="slide__layer slide__layer--duo">${img}</div>` : ''}
               <div class="slide__layer slide__layer--color">${color}</div>
               <div class="slide__shade"></div>
@@ -150,7 +156,7 @@ export function renderRows(env: RenderEnv): string {
     .map((p) => {
       const link = linkAttrs(p, env);
       const m = resolveMedia(p, env);
-      const poster = m.small ? ` data-poster="${m.small}"${m.fit === 'contain' ? ' data-fit="contain"' : ''}` : '';
+      const poster = m.small ? ` data-poster="${m.small}"${m.fit === 'cover' ? '' : ` data-fit="${m.fit}"`}` : '';
       // A row without any link stays in the list but doesn't look clickable.
       const open = link
         ? `<a class="prow__open" ${link} data-cursor="open">Open<span class="visually-hidden">: ${txt(p.name)}</span></a>`

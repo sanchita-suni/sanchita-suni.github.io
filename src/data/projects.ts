@@ -36,17 +36,26 @@ export interface Project {
     code?: string;
     story?: string;
     live?: string;
+    demo?: string;
     video?: string;
     post?: string;
     manual?: string;
     paper?: string;
   };
+  /** Override a link button's label on the project page, e.g. { live: 'Open the radar app' }. */
+  linkLabels?: Partial<Record<LinkKey, string>>;
   /**
    * True: the project has its own page at /projects/<slug>/, generated at build time from
    * src/templates/project.html, and every link to the project goes there.
    */
   page?: boolean;
-  media?: { poster?: string; loop?: string; fit?: 'cover' | 'contain' };
+  /**
+   * Slide and cover media. `fit: 'portrait'` shows vertical media centred in the 16:9 frame,
+   * with a blurred, darkened copy filling the sides.
+   */
+  media?: { poster?: string; loop?: string; fit?: 'cover' | 'contain' | 'portrait' };
+  /** Link-preview image (1200x630) in public/work/<slug>/; default: the poster. See npm run og:image. */
+  og?: string;
   fallback?: 'waveform' | 'dots';
 
   // ── Project page (all optional; anything missing simply isn't rendered) ──
@@ -61,10 +70,21 @@ export interface Project {
   sections?: {
     why?: { heading: string; body: string[] };
     how?: { heading: string; body: string[]; figure?: Media };
-    /** `src`/`poster`: files in public/work/<slug>/. `youtube`: a video ID or URL (click to load). */
-    video?: { src?: string; youtube?: string; poster?: string; caption?: string };
-    /** Table: the first column is labels; the last column is "after" (bright), the others "before" (muted). */
-    broke?: { heading: string; body: string[]; table?: { caption?: string; head: string[]; rows: string[][] } };
+    /**
+     * `src`/`poster`: files in public/work/<slug>/. `youtube`: a video ID or URL (click to load).
+     * `aspect: '9:16'` for vertical video (shown centred instead of full width).
+     */
+    video?: { src?: string; youtube?: string; poster?: string; caption?: string; aspect?: '16:9' | '9:16' };
+    /**
+     * `label` replaces "What broke". Table: the first column is labels; the last column is
+     * "after" (bright), the others "before" (muted).
+     */
+    broke?: {
+      label?: string;
+      heading: string;
+      body: string[];
+      table?: { caption?: string; head: string[]; rows: string[][] };
+    };
     gallery?: Media[];
     next?: { body: string[] };
   };
@@ -74,15 +94,21 @@ export interface Project {
   caveats?: string[];
 }
 
+export type LinkKey = keyof Project['links'];
+
 /**
  * An image on a project page. `src` is a file name in public/work/<slug>/ (or a full URL).
  * PNG/JPG files there get WebP copies automatically (scripts/make-web-images.mjs).
+ * An .mp4 `src` is shown as a silent loop (like a GIF), with `poster` as its still.
  */
 export interface Media {
   src: string;
   alt: string;
   caption?: string;
+  /** 'contain' puts the image on white (diagrams); 'cover' on dark green (screenshots, photos). */
   fit?: 'cover' | 'contain';
+  /** For an .mp4 `src`: the still shown before it plays (and under reduced motion). */
+  poster?: string;
 }
 
 export const CATEGORIES: Category[] = ['Robotics', 'Hardware', 'Voice AI', 'ML and vision', 'Software'];
@@ -184,23 +210,101 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: 'trek-buddy',
-    page: false,
+    page: true,
     name: 'Trek Buddy',
     year: 2026,
     date: 'Nov 2026',
     category: 'Hardware',
     featured: 2,
-    meta: 'Nov 2026. LoRa, nRF52840, Web Bluetooth.',
+    meta: 'Nov 2026. LoRa, nRF52840, Web Bluetooth. Team of 4.',
     tagline: 'Find your group in the mountains, with zero signal.',
     summary: 'Find your group in the mountains, with zero signal.',
     facts: [
-      { value: '3 hops', label: 'mesh relay' },
-      { value: '1 to 3 km', label: 'trail range' },
-      { value: '0 bars', label: 'needed' },
+      { value: '0 bars', label: 'of mobile signal needed' },
+      { value: '3-hop', label: 'LoRa mesh relay' },
+      { value: 'Offline', label: 'phone radar, no internet' },
     ],
-    stack: 'LoRa, nRF52840, Web Bluetooth',
-    links: { code: gh('sanchita-suni/trek-buddy'), live: 'https://sanchita-suni.github.io/trek-buddy/radar/' },
-    media: { fit: 'contain' },
+    stack: 'XIAO nRF52840, Wio-SX1262 LoRa, GPS, BLE, Web Bluetooth PWA',
+    links: {
+      code: gh('sanchita-suni/trek-buddy'),
+      live: 'https://sanchita-suni.github.io/trek-buddy/radar/',
+      demo: 'https://sanchita-suni.github.io/trek-buddy/radar/?demo=1',
+      manual: 'https://github.com/sanchita-suni/trek-buddy/blob/main/docs/build-manual.md',
+    },
+    linkLabels: { live: 'Open the radar app' },
+    // Vertical demo footage (from trek_buddy_media.zip), shown portrait in the 16:9 frames.
+    media: { poster: 'demo_poster.jpg', loop: 'loop_vertical.mp4', fit: 'portrait' },
+    og: 'og.jpg',
+    // TODO: your role on the team (the Role cell stays hidden while this is empty).
+    role: '',
+    // TODO: teammates, e.g. members: [{ name: 'Name', url: 'https://www.linkedin.com/in/...' }]
+    team: { size: 4, context: 'IoT elective, PES University', members: [] },
+    status: 'Working, tested with 2 pendants',
+    question: 'What if a trekking group could find each other with *zero signal*?',
+    sections: {
+      why: {
+        heading: 'Trails split groups up, right where phones stop working.',
+        body: [
+          "On a trek, a group spreads out fast: someone stops for photos, someone takes the wrong fork. Up there you usually have no network, so you can't just call. Satellite messengers cost a lot, and walkie-talkies tell you someone is out there, but not where. We wanted something small that every trekker could wear, which answers two questions with zero signal: where is everyone, and is anyone in trouble?",
+        ],
+      },
+      how: {
+        heading: 'A pendant for everyone, and a radar on your phone.',
+        body: [
+          "Each trekker wears a pendant: a XIAO nRF52840 with a LoRa radio and a GPS module. Every 30 seconds it broadcasts its position on India's licence-free 865 MHz band.",
+          "Every pendant re-broadcasts packets it hasn't seen before, up to three hops, so the group forms a small mesh that can reach around a ridge or a bend in the trail.",
+          'Hold the button for 3 seconds to send an SOS. Every other pendant vibrates until someone acknowledges it.',
+          "Your phone pairs with your own pendant over Bluetooth. The radar app runs fully offline in the browser: it shows the distance and direction to everyone, flags any SOS, and can hand a trekker's position to Organic Maps for navigation.",
+        ],
+        figure: {
+          src: 'architecture.png',
+          alt: 'System architecture: pendants talk over a LoRa mesh, and each phone connects to its own pendant over Bluetooth',
+          caption: 'How the pieces talk to each other.',
+          fit: 'contain',
+        },
+      },
+      video: {
+        src: 'demo.mp4',
+        poster: 'demo_poster.jpg',
+        aspect: '9:16',
+        caption: 'The pendant, the phone radar connected over Bluetooth, and finding a buddy.',
+      },
+      broke: {
+        label: 'Where it stands',
+        heading: "It works. Here's what's tested, and what isn't yet.",
+        body: [
+          'Tested with two pendants: location sharing, SOS with acknowledgement and cancel, vibration alerts, duplicate filtering, and the phone radar. Relaying across three hops is built, but testing it needs a third pendant.',
+          "The 1 to 3 km range figure is typical for LoRa at these settings, not something we've measured yet. A range walk is next.",
+          'The pendants still run off USB. Once the battery goes in, the always-on GPS will be the biggest drain, so power saving comes with it.',
+        ],
+      },
+      gallery: [
+        {
+          src: 'radar-demo.mp4',
+          poster: 'radar-demo-poster.png',
+          alt: 'The radar app in demo mode, ending in an SOS alert',
+          caption: "The radar app's demo mode: try it yourself, no hardware needed.",
+        },
+        { src: 'radar-sos.png', alt: 'The radar app showing an SOS banner', caption: 'An SOS from a buddy.' },
+        {
+          src: 'trek_v2_preview.png',
+          alt: 'Renders of the pendant enclosure: assembled with the lid lifted, a top view with the parts inside, and the USB-C end wall',
+          caption: 'Enclosure v2.1, designed in CadQuery. A redesign is planned.',
+          fit: 'contain',
+        },
+        // No circuit-*.png in the repo shows the whole circuit; the XIAO pin map shows every connection.
+        { src: 'xiao-pin-connections.png', alt: 'Pendant circuit diagram', caption: 'The pendant circuit.', fit: 'contain' },
+      ],
+      next: {
+        body: [
+          'A measured range walk, a battery with GPS power saving, a few firmware robustness fixes, a redesigned case, and then the real test: taking the pendants on a trek.',
+        ],
+      },
+    },
+    caveats: [
+      "A student project, not a certified emergency device. It doesn't replace telling someone your route or carrying a satellite messenger on serious expeditions.",
+      "Packets aren't encrypted. Anyone with the same firmware and group ID can read them.",
+    ],
   },
   {
     slug: 'fall-detection',

@@ -5,7 +5,7 @@
 // Layouts: a project with `sections` gets the flagship story; one with only `about` gets the
 // short "What it is" layout. Anything missing is simply left out.
 
-import { sortedProjects, type Media, type Project } from './projects.ts';
+import { sortedProjects, type LinkKey, type Media, type Project } from './projects.ts';
 import { esc, orgPill, resolveMedia, txt, webpCopies, type RenderEnv } from './render.ts';
 
 export interface PageEnv extends RenderEnv {
@@ -33,9 +33,16 @@ export function renderPageHead(p: Project, env: PageEnv): string {
   const url = `${env.siteUrl}projects/${p.slug}/`;
   const title = `${txt(p.name)} · ${SITE_NAME}`;
   const description = txt(`${p.tagline} A ${p.category.toLowerCase()} project by ${SITE_NAME}.`);
-  const poster = resolveMedia(p, env).poster;
-  // Link previews need an absolute URL; fall back to the site's own card.
-  const image = poster ? `${env.siteUrl}${workPath(p, p.media?.poster ?? 'poster.jpg')}` : `${env.siteUrl}og-image.png`;
+  // Link preview (absolute URL): the project's own card if it has one, else its poster, else the
+  // site's card.
+  const og = p.og && env.exists(workPath(p, p.og)) ? workPath(p, p.og) : undefined;
+  const poster = resolveMedia(p, env).poster ? workPath(p, p.media?.poster ?? 'poster.jpg') : undefined;
+  const imagePath = og ?? poster;
+  const image = imagePath ? `${env.siteUrl}${imagePath}` : `${env.siteUrl}og-image.png`;
+  const dims = imagePath ? env.size?.(imagePath) : { width: 1200, height: 630 };
+  const imageSize = dims
+    ? `\n    <meta property="og:image:width" content="${dims.width}" />\n    <meta property="og:image:height" content="${dims.height}" />`
+    : '';
   return `<title>${title}</title>
     <meta name="description" content="${description}" />
     <link rel="canonical" href="${url}" />
@@ -43,7 +50,7 @@ export function renderPageHead(p: Project, env: PageEnv): string {
     <meta property="og:url" content="${url}" />
     <meta property="og:title" content="${title}" />
     <meta property="og:description" content="${description}" />
-    <meta property="og:image" content="${image}" />
+    <meta property="og:image" content="${image}" />${imageSize}
     <meta property="og:image:alt" content="${txt(p.name)}" />
     <meta name="twitter:image" content="${image}" />`;
 }
@@ -72,22 +79,29 @@ function picture(
 const GITHUB_ICON =
   '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>';
 
+/** Link buttons in this order, with their default labels (override per project: linkLabels). */
+const LINKS: [LinkKey, string][] = [
+  ['code', 'Code'],
+  ['video', 'Watch'],
+  ['story', 'Read the blog'],
+  ['live', 'Try it'],
+  ['demo', 'Try the demo'],
+  ['post', 'Featured post'],
+  ['manual', 'Build manual'],
+  ['paper', 'Paper'],
+];
+
 function linkButtons(p: Project): string {
-  const l = p.links;
-  const items: { href?: string; label: string; primary?: boolean; icon?: string }[] = [
-    {
-      href: l.code,
-      label: l.code && /github\.com/.test(l.code) ? 'Code on GitHub' : 'Code',
-      primary: true,
-      icon: l.code && /github\.com/.test(l.code) ? GITHUB_ICON : '',
-    },
-    { href: l.video, label: 'Watch' },
-    { href: l.story, label: 'Read the blog' },
-    { href: l.live, label: 'Try it' },
-    { href: l.post, label: 'Featured post' },
-    { href: l.manual, label: 'Build manual' },
-    { href: l.paper, label: 'Paper' },
-  ];
+  const items = LINKS.map(([key, label]) => {
+    const href = p.links[key];
+    const github = key === 'code' && !!href && /github\.com/.test(href);
+    return {
+      href,
+      label: p.linkLabels?.[key] ?? (github ? 'Code on GitHub' : label),
+      primary: key === 'code',
+      icon: github ? GITHUB_ICON : '',
+    };
+  });
   const pills = items
     .filter((i) => i.href)
     .map((i) => {
@@ -110,8 +124,14 @@ function cover(p: Project, env: PageEnv): string {
   const color = m.loop
     ? `<video muted loop playsinline preload="none"${m.large ? ` poster="${m.large}"` : ''} data-src="${m.loop}"></video>`
     : still(false);
-  const contain = m.fit === 'contain' ? ' pp-cover--contain' : '';
-  return `<div class="pp-cover${contain} wide" aria-hidden="true">
+  const fit = m.fit === 'cover' ? '' : ` pp-cover--${m.fit}`;
+  // Portrait media: a blurred, darkened copy of the still fills the sides of the 16:9 frame.
+  const backdrop =
+    m.fit === 'portrait' && m.small
+      ? `<div class="pp-cover__backdrop"><img src="${m.small}" alt="" decoding="async" /></div>`
+      : '';
+  return `<div class="pp-cover${fit} wide" aria-hidden="true">
+        ${backdrop}
         ${m.poster ? `<div class="pp-cover__layer pp-cover__layer--duo">${still(true)}</div>` : ''}
         <div class="pp-cover__layer pp-cover__layer--color">${color}</div>
       </div>`;
@@ -144,12 +164,34 @@ function factsStrip(p: Project): string {
     .join('')}</dl>`;
 }
 
+/** 'tall' (phone screenshots), 'wide' (diagrams), or '' (roughly square or unknown). */
+function shape(p: Project, m: Media, env: PageEnv): 'tall' | 'wide' | '' {
+  const file = /\.mp4$/i.test(m.src) ? m.poster : m.src;
+  const size = file ? env.size?.(workPath(p, file)) : undefined;
+  if (!size) return '';
+  const ratio = size.width / size.height;
+  return ratio < 0.85 ? 'tall' : ratio > 1.2 ? 'wide' : '';
+}
+
 function figure(p: Project, m: Media, env: PageEnv): string {
-  const contain = m.fit === 'contain' ? ' pp-fig--contain' : '';
+  const classes = ['pp-fig'];
+  if (m.fit === 'contain') classes.push('pp-fig--contain');
+  const s = shape(p, m, env);
+  if (s) classes.push(`pp-fig--${s}`);
+  const caption = m.caption ? `<figcaption>${txt(m.caption)}</figcaption>` : '';
+
+  if (/\.mp4$/i.test(m.src)) {
+    // A silent loop standing in for a GIF: starts when on screen (not under reduced motion).
+    const poster = m.poster ? (webpCopies(workPath(p, m.poster), env).large ?? workUrl(p, m.poster, env)) : '';
+    return `<figure class="${classes.join(' ')}">
+          <div class="pp-fig__frame"><video class="pp-loop" muted loop playsinline preload="none"${poster ? ` poster="${poster}"` : ''} data-src="${workUrl(p, m.src, env)}" aria-label="${txt(m.alt)}"></video></div>
+          ${caption}
+        </figure>`;
+  }
   // The frame links to the full-size file, so charts can be opened and zoomed on a phone.
-  return `<figure class="pp-fig${contain}">
+  return `<figure class="${classes.join(' ')}">
           <a class="pp-fig__frame" href="${workUrl(p, m.src, env)}" target="_blank" rel="noopener" data-cursor="open">${picture(p, m.src, env, { alt: m.alt, sizes: '(max-width: 1260px) 100vw, 1180px' })}<span class="visually-hidden"> (opens full size)</span></a>
-          ${m.caption ? `<figcaption>${txt(m.caption)}</figcaption>` : ''}
+          ${caption}
         </figure>`;
 }
 
@@ -178,7 +220,8 @@ function video(p: Project, v: NonNullable<NonNullable<Project['sections']>['vide
               <span class="pp-video__play" aria-hidden="true">${PLAY_ICON}</span>
             </a>`;
   } else return '';
-  return `<figure class="pp-video">
+  const portrait = v.aspect === '9:16' ? ' pp-video--portrait' : '';
+  return `<figure class="pp-video${portrait}">
           <div class="pp-video__frame">${frame}</div>
           ${v.caption ? `<figcaption>${txt(v.caption)}</figcaption>` : ''}
         </figure>`;
@@ -239,7 +282,7 @@ function story(p: Project, env: PageEnv): string {
       out.push(
         section(
           'broke',
-          'What broke',
+          s.broke.label ? txt(s.broke.label) : 'What broke',
           s.broke.heading,
           `<div class="pp-body">${paragraphs(s.broke.body)}</div>${s.broke.table ? table(s.broke.table) : ''}`,
           ' pp-sec--broke',
