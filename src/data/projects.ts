@@ -232,8 +232,9 @@ export const PROJECTS: Project[] = [
       manual: 'https://github.com/sanchita-suni/trek-buddy/blob/main/docs/build-manual.md',
     },
     linkLabels: { live: 'Open the radar app' },
-    // Vertical demo footage (from trek_buddy_media.zip), shown portrait in the 16:9 frames.
-    media: { poster: 'demo_poster.jpg', loop: 'loop_vertical.mp4', fit: 'portrait' },
+    // Vertical demo footage (from trek_buddy_media.zip), shown portrait in the 16:9 frames. The
+    // poster is the loop's first frame, so the duotone still and the colour video line up.
+    media: { poster: 'loop_poster.jpg', loop: 'loop_vertical.mp4', fit: 'portrait' },
     og: 'og.jpg',
     // TODO: your role on the team (the Role cell stays hidden while this is empty).
     role: '',
@@ -253,8 +254,8 @@ export const PROJECTS: Project[] = [
         body: [
           "Each trekker wears a pendant: a XIAO nRF52840 with a LoRa radio and a GPS module. Every 30 seconds it broadcasts its position on India's licence-free 865 MHz band.",
           "Every pendant re-broadcasts packets it hasn't seen before, up to three hops, so the group forms a small mesh that can reach around a ridge or a bend in the trail.",
-          'Hold the button for 3 seconds to send an SOS. Every other pendant vibrates until someone acknowledges it.',
-          "Your phone pairs with your own pendant over Bluetooth. The radar app runs fully offline in the browser: it shows the distance and direction to everyone, flags any SOS, and can hand a trekker's position to Organic Maps for navigation.",
+          'Hold the button for 3 seconds to send an SOS. Every other pendant vibrates until the SOS is cancelled, and a short press silences it.',
+          "Your phone pairs with your own pendant over Bluetooth. Once installed from the browser, the radar app runs fully offline: it shows the distance and direction to everyone, flags any SOS, and can hand a trekker's position to Organic Maps for navigation.",
         ],
         figure: {
           src: 'architecture.png',

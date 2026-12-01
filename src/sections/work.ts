@@ -56,6 +56,9 @@ export function initWork(reduced: boolean): void {
     const v = slides[i]?.video ?? null;
     if (v === activeVideo) return;
     activeVideo?.pause();
+    // Portrait (handheld) footage: back to the first frame, which is the duotone still, so the
+    // fade back to duotone lines up.
+    if (activeVideo?.closest('.slide__media--portrait')) activeVideo.currentTime = 0;
     activeVideo = v;
     if (v && !reduced) {
       if (!v.src && v.dataset.src) v.src = v.dataset.src;

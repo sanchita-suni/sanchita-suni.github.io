@@ -28,14 +28,28 @@ function initCover(): void {
     requestAnimationFrame(() => requestAnimationFrame(() => cover.classList.add('is-developed'))),
   );
 
-  // The muted loop plays while the cover is on screen.
+  // The muted loop plays while the cover is on screen. Portrait (handheld) footage waits until the
+  // develop has finished: its poster is the loop's first frame, so the two layers line up meanwhile.
   if (video?.dataset.src) {
-    new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        if (!video.getAttribute('src')) video.src = video.dataset.src!;
-        video.play().catch(() => {});
-      } else video.pause();
-    }).observe(cover);
+    const observe = () =>
+      new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) {
+          if (!video.getAttribute('src')) video.src = video.dataset.src!;
+          video.play().catch(() => {});
+        } else video.pause();
+      }).observe(cover);
+    if (!cover.classList.contains('pp-cover--portrait')) observe();
+    else {
+      const color = cover.querySelector('.pp-cover__layer--color');
+      let started = false;
+      const start = () => {
+        if (started) return;
+        started = true;
+        observe();
+      };
+      color?.addEventListener('transitionend', start, { once: true });
+      window.setTimeout(start, 6000); // in case the transition never runs (e.g. a background tab)
+    }
   }
 }
 
