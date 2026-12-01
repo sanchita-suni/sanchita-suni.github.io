@@ -119,7 +119,7 @@ export function renderSlides(env: RenderEnv): string {
   const slides = featuredProjects().map((p, i) => slide(p, i, env)).join('');
   return `${slides}
           <li class="slide slide--end">
-            <p class="end__title">And 25 more.</p>
+            <p class="end__title">And ${projectCount() - featuredCount()} more.</p>
             <p class="end__text">Hackathon builds, voice agents, computer vision, games, and a few things I made just to see if I could.</p>
             <a class="pill-btn" href="projects/" data-cursor="open">See all projects</a>
           </li>`;

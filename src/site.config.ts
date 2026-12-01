@@ -7,6 +7,9 @@
 //   {{#if KEY}}…{{else}}…{{/if}} renders the first part when KEY is set. For a site file
 //   (a value starting with "/"), "set" means the file exists in public/.
 
+/** The Build log section and every link to it (nav, skip link, All projects intro). */
+export const SHOW_BUILD_LOG = false;
+
 /** The live site, used for canonical URLs, Open Graph tags and the sitemap. */
 export const SITE_URL = 'https://sanchita-suni.github.io/';
 

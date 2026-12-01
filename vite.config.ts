@@ -31,23 +31,33 @@ function dropSourcePhotos(): Plugin {
 
 // Fills the HTML pages at build time (and on every dev request):
 //   {{include:NAME}}    the partial src/partials/NAME.html (e.g. the shared Contact section)
-//   {{#if KEY}}A{{else}}B{{/if}}   A when the site.config.ts value KEY is set (for a site file
-//                       such as "/resume.pdf": when it exists in public/), otherwise B (optional)
+//   {{#if KEY}}A{{else}}B{{/if}}   A when the site.config.ts value KEY is set: true for a flag,
+//                       non-empty for text, and for a site file such as "/resume.pdf", when it
+//                       exists in public/. Otherwise B (optional)
 //   {{work:slides}}     Selected work slides; {{work:count}} their number
 //   {{projects:chips}}, {{projects:rows}}, {{projects:count}}   the All projects page
-//   {{KEY}}             a value from src/site.config.ts
+//   {{KEY}}             a value from src/site.config.ts, or BUILD_DATE (e.g. "Dec 2026")
 //   {{link:KEY}}        link attributes (href, plus target/rel for external links)
 //   {{url:KEY}}         a site file's URL with the base prefixed
 const renderEnv: RenderEnv = { base, exists: publicFile };
 
+// Month and year of this build, in India time (CI runs in UTC), e.g. "Dec 2026".
+const BUILD_DATE = new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
+
 function siteConstants(): Plugin {
-  const values = site as Record<string, string>;
-  const get = (key: string) => {
+  const values: Record<string, string | boolean> = { ...site, BUILD_DATE };
+  const getAny = (key: string) => {
     if (!(key in values)) throw new Error(`The HTML uses ${key}, which src/site.config.ts doesn't define`);
     return values[key];
   };
+  const get = (key: string) => {
+    const v = getAny(key);
+    if (typeof v !== 'string') throw new Error(`${key} is a flag; use it as {{#if ${key}}}`);
+    return v;
+  };
   const isSet = (key: string) => {
-    const v = get(key);
+    const v = getAny(key);
+    if (typeof v === 'boolean') return v;
     return v.startsWith('/') ? publicFile(v) : v !== '';
   };
   const siteUrl = (v: string) => base + v.replace(/^\//, '');

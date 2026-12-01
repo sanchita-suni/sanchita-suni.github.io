@@ -74,7 +74,7 @@
     <header class="site-header">
       <nav class="site-nav" aria-label="Primary">
         <a href="#work">Work</a>
-        <a href="#log">Build log</a>
+        {{#if SHOW_BUILD_LOG}}<a href="#log">Build log</a>{{/if}}
         <a href="#about">About</a>
         <a href="#contact">Contact</a>
       </nav>
@@ -116,7 +116,7 @@
         </div>
       </section>
 
-      <a class="skip-link" href="#log">Skip project slideshow</a>
+      <a class="skip-link" href="{{#if SHOW_BUILD_LOG}}#log{{else}}#about{{/if}}">Skip project slideshow</a>
       <section class="work" id="work" aria-labelledby="work-title">
         <div class="work__sticky">
           <div class="work__head">
@@ -132,10 +132,12 @@
         </div>
       </section>
 
-      <!-- Placeholder until the Build log section is built. -->
+      <!-- Placeholder until the Build log section is built. Shown when SHOW_BUILD_LOG is true (src/site.config.ts). -->
+      {{#if SHOW_BUILD_LOG}}
       <section class="placeholder" id="log" aria-label="Build log">
         <p class="placeholder__label">Coming soon</p>
       </section>
+      {{/if}}
 
       <section class="about" id="about" aria-labelledby="about-title">
         <div class="about__inner">
