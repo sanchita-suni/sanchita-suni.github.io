@@ -68,7 +68,13 @@ function imageSize(publicPath: string): { width: number; height: number } | unde
   }
   return undefined;
 }
-const pageEnv: PageEnv = { base, exists: publicFile, siteUrl: site.SITE_URL, size: imageSize };
+const pageEnv: PageEnv = {
+  base,
+  exists: publicFile,
+  siteUrl: site.SITE_URL,
+  size: imageSize,
+  read: (p) => (publicFile(p) ? readFileSync(resolve(root, 'public', p), 'utf8') : undefined),
+};
 
 function writeProjectPages(): Record<string, string> {
   const dir = resolve(root, 'projects');

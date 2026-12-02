@@ -166,6 +166,11 @@
   filter: url(#duotone);
 }
 
+/* Media that's already in the site's colours (develop: false): always shown in colour. */
+.slide__media--nodevelop .slide__layer--color {
+  opacity: 1 !important; /* overrides the scroll-driven inline opacity */
+}
+
 /* Vertical media: shown whole in the middle, with a blurred, darkened copy filling the sides. */
 .slide__media--portrait {
   background: var(--phthalo-deep);

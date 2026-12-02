@@ -229,6 +229,21 @@
   transition: opacity 2.4s cubic-bezier(0.45, 0, 0.25, 1);
 }
 
+/* Media already in the site's colours (develop: false): always in colour. */
+.js .pp-cover--nodevelop .pp-cover__layer--color {
+  opacity: 1;
+  transition: none;
+}
+
+/* Credit for the cover media (e.g. a dataset). */
+.pp-credit {
+  margin-top: 12px;
+  margin-bottom: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted-on-green);
+}
+
 /* ── Quick facts: Role, Team, Stack, Status between hairlines ── */
 .pp-strip {
   display: grid;
@@ -360,6 +375,13 @@
   margin-left: calc((100% - var(--wide-now)) / 2 - clamp(10px, 1.5vw, 16px));
 }
 
+/* A wide figure in this section sits above the rule rather than being crossed by it. */
+.pp-sec--broke .pp-fig {
+  position: relative;
+  z-index: 1;
+  background: var(--phthalo);
+}
+
 .pp-fig {
   margin-top: 40px;
   margin-bottom: 0;
@@ -441,6 +463,40 @@
 .pp-loop {
   display: block;
   width: 100%;
+}
+
+/* Inline SVG figures (diagrams in the site's own fonts and colours). */
+.pp-fig--svg .pp-fig__frame {
+  padding: clamp(16px, 3vw, 40px);
+  border: 1px solid var(--dim-on-green);
+  background: var(--phthalo);
+}
+
+.pp-svg svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pp-svg--narrow {
+  display: none;
+}
+
+@media (max-width: 859px) {
+  .pp-svg--wide {
+    display: none;
+  }
+
+  .pp-svg--narrow {
+    display: block;
+    max-width: 360px;
+    margin-inline: auto;
+  }
+}
+
+/* Wide charts (figure.scroll): full width on larger screens; scroll sideways on phones. */
+.pp-scroll__hint {
+  display: none;
 }
 
 /* ── Video: a rose play button over the poster ── */
@@ -662,6 +718,24 @@
 
   .pp-gallery--grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pp-scroll__hint {
+    display: block;
+    margin: 0 0 8px;
+    font-size: 12px;
+    text-align: right;
+    color: var(--muted-on-green);
+  }
+
+  .pp-scroll {
+    overflow-x: auto;
+    border-radius: 14px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pp-fig--scroll .pp-scroll .pp-fig__frame {
+    width: 760px;
   }
 
   .pp-table th,

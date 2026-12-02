@@ -20,7 +20,7 @@ function initFilters(): void {
     for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.filter === value));
     let shown = 0;
     for (const row of rows) {
-      const show = value === 'all' || row.dataset.category === value;
+      const show = value === 'all' || (row.dataset.category ?? '').split(' ').includes(value);
       if (show) {
         shown++;
         if (row.hidden || row.classList.contains('is-hiding')) {

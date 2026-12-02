@@ -1,10 +1,10 @@
 // Renders project data into HTML at build time (used by the site plugin in vite.config.ts).
 // Pure string functions: no DOM, no import.meta.env.
 
-import { CATEGORIES, categorySlug, featuredProjects, projectHref, sortedProjects, type Project } from './projects.ts';
+import { CATEGORIES, categories, categorySlug, featuredProjects, projectHref, sortedProjects, type Project } from './projects.ts';
 
 export interface RenderEnv {
-  /** Site base, e.g. "/" or "/Portfolio-Website/". */
+  /** Site base, e.g. "/" or "/my-repo/". */
   base: string;
   /** Whether a file exists under public/ (path relative to public/). */
   exists: (publicPath: string) => boolean;
@@ -54,10 +54,12 @@ interface Media {
 /** Rendered widths of the slide media (see --slide-w in work.css). */
 const SLIDE_SIZES = '(max-width: 859px) 84vw, min(960px, 70vw)';
 
-export function resolveMedia(p: Project, env: RenderEnv): Media {
+/** The project's media files; `forSlide` prefers the slide's own files (media.slide) if set. */
+export function resolveMedia(p: Project, env: RenderEnv, forSlide = false): Media {
   const file = (name: string) => `work/${p.slug}/${name}`;
-  const poster = file(p.media?.poster ?? 'poster.jpg');
-  const loop = file(p.media?.loop ?? 'loop.mp4');
+  const s = forSlide ? p.media?.slide : undefined;
+  const poster = file(s?.poster ?? p.media?.poster ?? 'poster.jpg');
+  const loop = file(s?.loop ?? p.media?.loop ?? 'loop.mp4');
   const hasPoster = env.exists(poster);
   const copies = hasPoster ? webpCopies(poster, env) : { srcset: '' };
   const url = (path: string) => env.base + path;
@@ -66,15 +68,14 @@ export function resolveMedia(p: Project, env: RenderEnv): Media {
     webp: copies.srcset,
     small: copies.small ?? (hasPoster ? url(poster) : undefined),
     large: copies.large ?? (hasPoster ? url(poster) : undefined),
-    loop: env.exists(loop) ? url(loop) : undefined,
-    fit: p.media?.fit ?? 'cover',
+    loop: env.exists(loop) ? url(loop) : undefined,    fit: p.media?.fit ?? 'cover',
   };
 }
 
 export const orgPill = (p: Project) => (p.org ? `<span class="org-pill">${esc(p.org)}</span>` : '');
 
 function slideMedia(p: Project, env: RenderEnv): string {
-  const m = resolveMedia(p, env);
+  const m = resolveMedia(p, env, true);
   if (!m.poster && !m.loop) {
     const kind = p.fallback ?? 'dots';
     const inner =
@@ -94,7 +95,8 @@ function slideMedia(p: Project, env: RenderEnv): string {
   const color = m.loop
     ? `<video muted playsinline loop preload="none"${m.large ? ` poster="${m.large}"` : ''} data-src="${m.loop}"></video>`
     : img;
-  const fit = m.fit === 'cover' ? '' : ` slide__media--${m.fit}`;
+  const fit =
+    (m.fit === 'cover' ? '' : ` slide__media--${m.fit}`) + (p.media?.develop === false ? ' slide__media--nodevelop' : '');
   // Portrait media: a blurred, darkened copy of the still fills the sides of the 16:9 frame.
   const backdrop =
     m.fit === 'portrait' && m.small
@@ -162,12 +164,12 @@ export function renderRows(env: RenderEnv): string {
         ? `<a class="prow__open" ${link} data-cursor="open">Open<span class="visually-hidden">: ${txt(p.name)}</span></a>`
         : '';
       return `
-          <li class="prow${link ? '' : ' prow--static'}" data-category="${categorySlug(p.category)}"${poster}>
+          <li class="prow${link ? '' : ' prow--static'}" data-category="${categories(p).map(categorySlug).join(" ")}"${poster}>
             <span class="prow__year">${p.year}</span>
             <div class="prow__main">
               <div class="prow__title">
                 <span class="prow__name">${txt(p.name)}</span>
-                <span class="prow__cat">${orgPill(p)}${esc(p.category)}</span>
+                <span class="prow__cat">${orgPill(p)}${esc(categories(p).join(" / "))}</span>
               </div>
               <p class="prow__summary">${txt(p.summary)}</p>
               <p class="prow__stack">${txt(p.stack)}</p>

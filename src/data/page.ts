@@ -5,7 +5,7 @@
 // Layouts: a project with `sections` gets the flagship story; one with only `about` gets the
 // short "What it is" layout. Anything missing is simply left out.
 
-import { sortedProjects, type LinkKey, type Media, type Project } from './projects.ts';
+import { categories, sortedProjects, type LinkKey, type Media, type Project } from './projects.ts';
 import { esc, orgPill, resolveMedia, txt, webpCopies, type RenderEnv } from './render.ts';
 
 export interface PageEnv extends RenderEnv {
@@ -13,6 +13,8 @@ export interface PageEnv extends RenderEnv {
   siteUrl: string;
   /** Pixel size of an image under public/, if it can be read (for width/height attributes). */
   size?: (publicPath: string) => { width: number; height: number } | undefined;
+  /** Text of a file under public/ (for inline SVG figures). */
+  read?: (publicPath: string) => string | undefined;
 }
 
 const SITE_NAME = 'Sanchita Sunil';
@@ -32,7 +34,12 @@ const teamSize = (p: Project) => (!p.team ? '' : p.team.size > 1 ? `Team of ${p.
 export function renderPageHead(p: Project, env: PageEnv): string {
   const url = `${env.siteUrl}projects/${p.slug}/`;
   const title = `${txt(p.name)} · ${SITE_NAME}`;
-  const description = txt(`${p.tagline} A ${p.category.toLowerCase()} project by ${SITE_NAME}.`);
+  // "A robotics project", "An ML and hardware project", ...
+  const kind = categories(p)
+    .map((c) => (c === 'ML and vision' ? 'ML' : c.toLowerCase()))
+    .join(' and ');
+  const article = /^(ML|[aeiou])/i.test(kind) ? 'An' : 'A';
+  const description = txt(`${p.tagline} ${article} ${kind} project by ${SITE_NAME}.`);
   // Link preview (absolute URL): the project's own card if it has one, else its poster, else the
   // site's card.
   const og = p.og && env.exists(workPath(p, p.og)) ? workPath(p, p.og) : undefined;
@@ -86,8 +93,10 @@ const LINKS: [LinkKey, string][] = [
   ['story', 'Read the blog'],
   ['live', 'Try it'],
   ['demo', 'Try the demo'],
+  ['results', 'See the benchmark'],
   ['post', 'Featured post'],
   ['manual', 'Build manual'],
+  ['docs', 'Deployment notes'],
   ['paper', 'Paper'],
 ];
 
@@ -124,18 +133,23 @@ function cover(p: Project, env: PageEnv): string {
   const color = m.loop
     ? `<video muted loop playsinline preload="none"${m.large ? ` poster="${m.large}"` : ''} data-src="${m.loop}"></video>`
     : still(false);
-  const fit = m.fit === 'cover' ? '' : ` pp-cover--${m.fit}`;
+  const fit =
+    (m.fit === 'cover' ? '' : ` pp-cover--${m.fit}`) + (p.media?.develop === false ? ' pp-cover--nodevelop' : '');
   // Portrait media: a blurred, darkened copy of the still fills the sides of the 16:9 frame.
   const backdrop =
     m.fit === 'portrait' && m.small
       ? `<div class="pp-cover__backdrop"><img src="${m.small}" alt="" decoding="async" /></div>`
       : '';
+  const credit = p.media?.credit ? `\n      <p class="pp-credit wide">${txt(p.media.credit)}</p>` : '';
   return `<div class="pp-cover${fit} wide" aria-hidden="true">
         ${backdrop}
         ${m.poster ? `<div class="pp-cover__layer pp-cover__layer--duo">${still(true)}</div>` : ''}
         <div class="pp-cover__layer pp-cover__layer--color">${color}</div>
-      </div>`;
+      </div>${credit}`;
 }
+
+/** Members with their parts read better one per line; plain names stay on one line. */
+const m_sep = (withParts: boolean) => (withParts ? ',<br />' : ', ');
 
 function factsStrip(p: Project): string {
   const team = p.team
@@ -143,12 +157,13 @@ function factsStrip(p: Project): string {
         [teamSize(p), p.team.context].filter(Boolean).map((s) => txt(s!)).join(', '),
         p.team.members?.length
           ? `<span class="pp-strip__members">With ${p.team.members
-              .map((m) =>
-                m.url
+              .map((m) => {
+                const name = m.url
                   ? `<a href="${esc(m.url)}" target="_blank" rel="noopener" data-cursor="open">${txt(m.name)}</a>`
-                  : txt(m.name),
-              )
-              .join(', ')}</span>`
+                  : txt(m.name);
+                return m.part ? `${name} (${txt(m.part)})` : name;
+              })
+              .join(m_sep(p.team.members.some((m) => m.part)))}</span>`
           : '',
       ].join('')
     : '';
@@ -173,12 +188,36 @@ function shape(p: Project, m: Media, env: PageEnv): 'tall' | 'wide' | '' {
   return ratio < 0.85 ? 'tall' : ratio > 1.2 ? 'wide' : '';
 }
 
+/** An SVG file's markup for inlining (without any XML prolog), hidden from assistive tech. */
+function inlineSvg(p: Project, file: string, env: PageEnv): string {
+  const svg = env.read?.(workPath(p, file));
+  if (!svg) throw new Error(`Inline SVG figure not found: public/${workPath(p, file)}`);
+  return svg
+    .replace(/<\?xml[^>]*>\s*/, '')
+    .replace(/<svg\b/, '<svg aria-hidden="true" focusable="false"');
+}
+
 function figure(p: Project, m: Media, env: PageEnv): string {
   const classes = ['pp-fig'];
   if (m.fit === 'contain') classes.push('pp-fig--contain');
   const s = shape(p, m, env);
   if (s) classes.push(`pp-fig--${s}`);
+  if (m.scroll) classes.push('pp-fig--scroll');
   const caption = m.caption ? `<figcaption>${txt(m.caption)}</figcaption>` : '';
+
+  if (/\.svg$/i.test(m.src)) {
+    // Drawn inline in the site's fonts and colours; an optional narrow version for phones.
+    classes.push('pp-fig--svg');
+    const narrow = m.srcNarrow
+      ? `<div class="pp-svg pp-svg--narrow">${inlineSvg(p, m.srcNarrow, env)}</div>`
+      : '';
+    return `<figure class="${classes.join(' ')}">
+          <div class="pp-fig__frame" role="img" aria-label="${txt(m.alt)}">
+            <div class="pp-svg${narrow ? ' pp-svg--wide' : ''}">${inlineSvg(p, m.src, env)}</div>${narrow}
+          </div>
+          ${caption}
+        </figure>`;
+  }
 
   if (/\.mp4$/i.test(m.src)) {
     // A silent loop standing in for a GIF: starts when on screen (not under reduced motion).
@@ -189,8 +228,14 @@ function figure(p: Project, m: Media, env: PageEnv): string {
         </figure>`;
   }
   // The frame links to the full-size file, so charts can be opened and zoomed on a phone.
+  const link = `<a class="pp-fig__frame" href="${workUrl(p, m.src, env)}" target="_blank" rel="noopener" data-cursor="open">${picture(p, m.src, env, { alt: m.alt, sizes: m.scroll ? '(max-width: 759px) 900px, (max-width: 1260px) 100vw, 1180px' : '(max-width: 1260px) 100vw, 1180px' })}<span class="visually-hidden"> (opens full size)</span></a>`;
+  // Wide charts: on phones, a readable width that scrolls sideways (with a hint) instead of shrinking.
+  const frame = m.scroll
+    ? `<p class="pp-scroll__hint" aria-hidden="true">Scroll &rarr;</p>
+          <div class="pp-scroll" tabindex="0" role="region" aria-label="${txt(m.alt)} (scrolls sideways)">${link}</div>`
+    : link;
   return `<figure class="${classes.join(' ')}">
-          <a class="pp-fig__frame" href="${workUrl(p, m.src, env)}" target="_blank" rel="noopener" data-cursor="open">${picture(p, m.src, env, { alt: m.alt, sizes: '(max-width: 1260px) 100vw, 1180px' })}<span class="visually-hidden"> (opens full size)</span></a>
+          ${frame}
           ${caption}
         </figure>`;
 }
@@ -284,7 +329,7 @@ function story(p: Project, env: PageEnv): string {
           'broke',
           s.broke.label ? txt(s.broke.label) : 'What broke',
           s.broke.heading,
-          `<div class="pp-body">${paragraphs(s.broke.body)}</div>${s.broke.table ? table(s.broke.table) : ''}`,
+          `<div class="pp-body">${paragraphs(s.broke.body)}</div>${s.broke.table ? table(s.broke.table) : ''}${s.broke.figure ? figure(p, s.broke.figure, env) : ''}`,
           ' pp-sec--broke',
         ),
       );
@@ -330,7 +375,7 @@ function pager(p: Project, env: PageEnv): string {
 // ── <main> content ──
 
 export function renderPageBody(p: Project, env: PageEnv): string {
-  const meta = [p.date ?? String(p.year), p.category, teamSize(p)].filter(Boolean).map((s) => txt(s)).join(' &middot; ');
+  const meta = [p.date ?? String(p.year), categories(p).join(' / '), teamSize(p)].filter(Boolean).map((s) => txt(s)).join(' &middot; ');
   const facts = (p.facts ?? [])
     .map((f) => `<li class="pp-fact"><span class="pp-fact__value">${txt(f.value)}</span><span class="pp-fact__label">${txt(f.label)}</span></li>`)
     .join('');

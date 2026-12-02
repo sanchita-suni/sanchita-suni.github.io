@@ -12,7 +12,7 @@ import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { PROJECTS } from '../src/data/projects.ts';
+import { categories, PROJECTS } from '../src/data/projects.ts';
 
 const root = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 const slug = process.argv[2];
@@ -50,7 +50,7 @@ h1 { font-family: Fraunces; font-weight: 500; font-size: 104px; line-height: 1.0
 .media img { width: 100%; height: 100%; object-fit: cover; display: block; }
 </style></head><body>
 <div class="text">
-  <p class="meta">${esc([p.date ?? String(p.year), p.category].join(' · '))}</p>
+  <p class="meta">${esc([p.date ?? String(p.year), categories(p).join(' / ')].join(' · '))}</p>
   <h1>${esc(p.name)}</h1>
   <p class="tagline">${esc(p.tagline)}</p>
   <p class="by">Sanchita Sunil</p>

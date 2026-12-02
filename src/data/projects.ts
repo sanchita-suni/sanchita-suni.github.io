@@ -20,6 +20,8 @@ export interface Project {
   /** Shown on slides, e.g. "Nov 2026". */
   date?: string;
   category: Category;
+  /** More categories the project also belongs to (it shows under each filter). */
+  also?: Category[];
   org?: 'Murf AI';
   /** Slideshow order (1 = first). Omit if the project isn't in the slideshow. */
   featured?: number;
@@ -41,6 +43,8 @@ export interface Project {
     post?: string;
     manual?: string;
     paper?: string;
+    results?: string;
+    docs?: string;
   };
   /** Override a link button's label on the project page, e.g. { live: 'Open the radar app' }. */
   linkLabels?: Partial<Record<LinkKey, string>>;
@@ -53,7 +57,17 @@ export interface Project {
    * Slide and cover media. `fit: 'portrait'` shows vertical media centred in the 16:9 frame,
    * with a blurred, darkened copy filling the sides.
    */
-  media?: { poster?: string; loop?: string; fit?: 'cover' | 'contain' | 'portrait' };
+  media?: {
+    poster?: string;
+    loop?: string;
+    fit?: 'cover' | 'contain' | 'portrait';
+    /** Credit shown small and muted under the project page's cover. */
+    credit?: string;
+    /** false: show the cover and slide media in colour, without the duotone develop. */
+    develop?: boolean;
+    /** Different files for the home slide (e.g. a composition that leaves room for its copy). */
+    slide?: { poster?: string; loop?: string };
+  };
   /** Link-preview image (1200x630) in public/work/<slug>/; default: the poster. See npm run og:image. */
   og?: string;
   fallback?: 'waveform' | 'dots';
@@ -61,7 +75,8 @@ export interface Project {
   // ── Project page (all optional; anything missing simply isn't rendered) ──
   /** What I did, e.g. "Prediction, planning and evaluation". Empty: the Role cell is hidden. */
   role?: string;
-  team?: { size: number; context?: string; members?: { name: string; url?: string }[] };
+  /** `part`: what that teammate did, shown after their name. */
+  team?: { size: number; context?: string; members?: { name: string; url?: string; part?: string }[] };
   /** e.g. "Simulation complete". */
   status?: string;
   /** "The idea". Wrap the key phrase in *asterisks* to set it in brushed gold. */
@@ -84,6 +99,8 @@ export interface Project {
       heading: string;
       body: string[];
       table?: { caption?: string; head: string[]; rows: string[][] };
+      /** A figure after the text (and table), e.g. a results chart. */
+      figure?: Media;
     };
     gallery?: Media[];
     next?: { body: string[] };
@@ -109,13 +126,23 @@ export interface Media {
   fit?: 'cover' | 'contain';
   /** For an .mp4 `src`: the still shown before it plays (and under reduced motion). */
   poster?: string;
+  /**
+   * An .svg `src` is written into the page inline (so it can use the site's fonts and colours).
+   * `srcNarrow`: another .svg for phones (e.g. a diagram stacked vertically), used under 860px.
+   */
+  srcNarrow?: string;
+  /**
+   * true: on phones the image keeps a readable width and scrolls sideways, with a "scroll" hint,
+   * instead of shrinking (for wide charts).
+   */
+  scroll?: boolean;
 }
 
 export const CATEGORIES: Category[] = ['Robotics', 'Hardware', 'Voice AI', 'ML and vision', 'Software'];
 
 // Unconfirmed dates show only the year. Once you know the month, write it in, e.g. 'Jun 2026'
 // (OpenClaw was probably June), and it appears on the slide and orders the list.
-export const FALL_DETECTION_DATE = '2026';
+export const FALL_DETECTION_DATE = 'Oct 2026';
 export const OPENCLAW_DATE = '2026';
 
 const gh = (repo: string) => `https://github.com/${repo}`;
@@ -309,23 +336,98 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: 'fall-detection',
-    page: false,
+    page: true,
     name: 'Fall Detection',
     year: 2026,
     date: FALL_DETECTION_DATE,
-    category: 'Hardware',
+    category: 'ML and vision',
+    also: ['Hardware'],
     featured: 3,
-    meta: `${FALL_DETECTION_DATE}. TinyML wearable, team project.`,
-    tagline: 'A wearable that learns what normal looks like, and flags everything else.',
-    summary: 'A wearable that learns what normal looks like, and flags everything else.',
+    meta: `${FALL_DETECTION_DATE}. TinyML, TensorFlow Lite Micro, Nano 33 BLE Sense. Team of 4.`,
+    tagline: 'A fall detector that never saw a fall. Then I tested it on real ones.',
+    summary: 'A fall detector that never saw a fall. Then I tested it on real ones.',
     facts: [
-      { value: '2,939', label: 'parameters' },
-      { value: '11 KB', label: 'on the device' },
-      { value: '0', label: 'falls in training data' },
+      { value: '0 falls', label: 'in the training data' },
+      { value: '19.7 KB', label: 'model running on an Arduino' },
+      { value: '70%', label: 'of real falls caught at 5% false alarms' },
     ],
-    stack: 'TinyML wearable',
-    links: { code: gh('sanchita-suni/Fall-Detection') },
-    media: { fit: 'contain' },
+    stack: 'Arduino Nano 33 BLE Sense, TensorFlow / Keras, TensorFlow Lite Micro (INT8), Python, SisFall',
+    links: {
+      code: gh('sanchita-suni/Fall-Detection'),
+      results: 'https://github.com/sanchita-suni/Fall-Detection#sisfall-benchmark',
+      docs: 'https://github.com/sanchita-suni/Fall-Detection/blob/main/deployment/README.md',
+    },
+    // A real SisFall fall drawn as a signal (scripts/fall-trace/), as the cover and slide loop.
+    // Already in the site's colours, so no duotone develop (it would wash out the gold). The slide
+    // version keeps the trace in the top of the frame, clear of the slide's text.
+    media: {
+      poster: 'fall_trace_poster.jpg',
+      loop: 'fall_trace.mp4',
+      credit: 'A real fall from the SisFall dataset (Sucerquia et al., 2017, CC BY 4.0)',
+      develop: false,
+      slide: { poster: 'fall_trace_slide_poster.jpg', loop: 'fall_trace_slide.mp4' },
+    },
+    og: 'og.jpg',
+    role: 'I collected the motion data, designed and trained the model, and ran the honest evaluation and SisFall benchmark.',
+    // TODO: links to teammates' profiles, e.g. url: 'https://www.linkedin.com/in/...'
+    team: {
+      size: 4,
+      context: '',
+      members: [
+        { name: 'Samhitha S', part: 'preprocessing and EDA' },
+        { name: 'Kaushik Krishna Dwarakanath', part: 'testing' },
+        { name: 'Sumukh Kalkura', part: 'conversion, firmware and validation' },
+      ],
+    },
+    status: 'Compiles for the board and matches Python in host tests. On-body testing is next.',
+    question: 'What if a wearable could spot a fall *without ever seeing one*?',
+    sections: {
+      why: {
+        heading: "Falls are the one thing you can't safely record.",
+        body: [
+          "Most fall detectors learn from examples of falls, and falls are rare, varied and dangerous to stage. So we flipped it: teach the device what normal movement looks like, and flag anything that doesn't fit. In theory, that catches falls it has never seen.",
+        ],
+      },
+      how: {
+        heading: 'A tiny model that only knows normal.',
+        body: [
+          'An Arduino Nano 33 BLE Sense streamed accelerometer and gyroscope readings over Bluetooth while the wearer sat and walked.',
+          "We cut that into 2.5-second windows and trained a 1D CNN autoencoder, under 3,000 parameters, to rebuild them. It gets good at normal motion and stays bad at everything else.",
+          'On the board it runs as a 19.7 KB INT8 TensorFlow Lite Micro model. Every 1.25 seconds it scores the last 2.5 seconds of motion, and two bad windows in a row raise an alert.',
+        ],
+        figure: {
+          src: 'pipeline.svg',
+          srcNarrow: 'pipeline-narrow.svg',
+          alt: 'Pipeline: motion readings are cut into windows, the autoencoder rebuilds them, and a high reconstruction error raises an alert',
+          caption: "If the model can't rebuild it, it isn't normal.",
+        },
+      },
+      broke: {
+        label: 'What testing showed',
+        heading: 'Our numbers looked great. Then I tested properly.',
+        body: [
+          'Our first evaluation said 2% false alarms. But it split overlapping windows at random, so the test data was almost the training data. When I held out a whole recording instead, false alarms jumped to 44%. The model had learned how the board was held, not how people move.',
+          "So I tested the method on SisFall, a public dataset of real falls and daily activities from 38 people. Kept to a 5% false-alarm rate, the model caught 70% of falls. A one-line rule, 'flag a big impact', caught 66%.",
+          "A smarter rule that also waits for stillness after the impact caught 97%, but only when I tuned it using real falls. Without them, its result swung between 33% and 97% on a setting there was no fair way to choose. The model wasn't the bottleneck. Fall data was.",
+          'Even at its strictest setting it raises about 8 false alarms an hour, and a real device needs fewer than one a day. This is a study of the method, not a product.',
+        ],
+        figure: {
+          src: 'falls_caught_by_type.png',
+          alt: "Bar chart of the share of falls caught for each of SisFall's 15 fall types, autoencoder versus a simple impact rule",
+          caption: 'Falls caught by type, at a 5% false-alarm rate. Falls from a chair, with no big impact, are the hardest.',
+          scroll: true,
+        },
+      },
+      next: {
+        body: [
+          "Record new training data on the board itself, from more people and wearing positions, with stairs, standing and lying down. Stage safe falls onto a mattress, so thresholds can be tuned fairly. Then the plan we started with: when it detects a fall, a voice agent calls the wearer, and calls family if there's no answer.",
+        ],
+      },
+    },
+    caveats: [
+      "A student project, not a medical device. It hasn't been tested on a person yet.",
+      'SisFall is waist-worn and recorded on a different device, so it tests the method, not our board.',
+    ],
   },
   {
     slug: 'openclaw-voice',
@@ -516,6 +618,9 @@ export const featuredProjects = (): Project[] =>
   PROJECTS.filter((p) => p.featured).sort((a, b) => (a.featured ?? 0) - (b.featured ?? 0));
 
 export const categorySlug = (c: Category) => c.toLowerCase().replace(/\s+/g, '-');
+
+/** The project's category followed by any it also belongs to. */
+export const categories = (p: Project): Category[] => [p.category, ...(p.also ?? [])];
 
 /**
  * Where every link to a project points (slides, the All projects rows): its own page once it
