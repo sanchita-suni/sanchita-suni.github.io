@@ -33,6 +33,16 @@ export function initHeader(): void {
 
   initSearchButton(header);
 
+  // The name on the left goes home; on the home page itself, glide back to the top instead.
+  header.querySelector<HTMLAnchorElement>('.site-home')?.addEventListener('click', (e) => {
+    if (e.currentTarget instanceof HTMLAnchorElement && e.currentTarget.pathname === location.pathname) {
+      e.preventDefault();
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+      history.replaceState(null, '', location.pathname);
+    }
+  });
+
   // The section crossing the 35% line is the current one.
   const links = new Map<Element, HTMLAnchorElement>();
   for (const a of header.querySelectorAll<HTMLAnchorElement>('a[data-section]')) {

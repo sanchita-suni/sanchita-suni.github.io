@@ -117,6 +117,13 @@
   color: var(--text-on-green);
 }
 
+/* What the idea turns into: the plain answer to "what does she do?" */
+.hero__then {
+  display: block;
+  margin-top: 4px;
+  color: var(--ivory);
+}
+
 .idea {
   color: var(--rose-hi);
   font-weight: 500;

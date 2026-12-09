@@ -12,7 +12,8 @@
 }
 
 .work {
-  padding: 14vh var(--pad-x) 12vh;
+  /* Less air on top than the other sections, so the first project starts on the second screen. */
+  padding: clamp(64px, 9vh, 96px) var(--pad-x) 12vh;
   background: var(--phthalo);
 }
 
@@ -37,7 +38,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(46px, 6.5vw, 96px);
+  font-size: clamp(40px, 5vw, 72px); /* matches Experience */
   line-height: 1;
   letter-spacing: -0.03em;
   padding-bottom: 0.08em;
@@ -53,7 +54,7 @@
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
   column-gap: clamp(40px, 5vw, 88px);
-  padding-top: clamp(48px, 7vh, 72px);
+  padding-top: clamp(36px, 5vh, 56px);
 }
 
 .work__emblem {
@@ -369,7 +370,7 @@
 
   .work__layout {
     grid-template-columns: minmax(0, 1fr);
-    padding-top: 48px;
+    padding-top: 36px;
   }
 
   .work__emblem {

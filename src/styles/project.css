@@ -28,21 +28,23 @@
   margin-inline: auto;
 }
 
-/* ── Nav row: back to All projects on the left, the site nav on the right ── */
+/* ── Nav row: lined up with the hero and cover ── */
 .site-header--split {
-  justify-content: space-between;
-  gap: 16px;
   /* Line up with the hero and cover (the wide content width). */
   padding-inline: max(var(--pad-x), (100% - 1180px) / 2);
 }
 
-.pp-back {
+.pp-crumb {
+  margin: 0 0 22px;
+  font-size: 14px;
+}
+
+.pp-crumb a {
   color: var(--muted-on-green);
-  white-space: nowrap;
   transition: color 0.2s ease;
 }
 
-.pp-back:hover {
+.pp-crumb a:hover {
   color: var(--ivory);
 }
 

@@ -8,7 +8,8 @@
   z-index: 50;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: 16px;
   padding: clamp(20px, 3.2vw, 36px) var(--pad-x);
   font-size: 15px;
   line-height: 1.4;
@@ -33,7 +34,53 @@
   transform: translateY(-100%);
 }
 
+/* The way home, on every page: the name on the left. On the home page it waits until the hero's
+   big name has scrolled away, then clicking it scrolls back to the top (src/sections/header.ts). */
+.site-home {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--ivory);
+  white-space: nowrap;
+  transition:
+    color 0.2s ease,
+    opacity 0.3s ease,
+    visibility 0.3s;
+}
+
+.site-home:hover {
+  color: var(--rose-gold);
+}
+
+.site-home__short {
+  display: none;
+}
+
+.site-header--home:not(.is-scrolled) .site-home {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Phones: initials, so the nav still fits on one line (the full name stays for screen readers). */
+@media (max-width: 600px) {
+  .site-home__full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .site-home__short {
+    display: inline;
+  }
+}
+
 .site-nav {
+  margin-left: auto;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -72,7 +119,19 @@
   }
 
   .site-nav {
-    column-gap: 16px;
+    column-gap: 13px;
+  }
+}
+
+/* The narrowest phones (360px and under): tighter still. */
+@media (max-width: 380px) {
+  .site-header {
+    gap: 10px;
+    font-size: 13.5px;
+  }
+
+  .site-nav {
+    column-gap: 10px;
   }
 }
 

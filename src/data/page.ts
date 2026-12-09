@@ -101,13 +101,16 @@ const LINKS: [LinkKey, string][] = [
 ];
 
 function linkButtons(p: Project): string {
-  const items = LINKS.map(([key, label]) => {
+  // One rose-gold button, first in the row: being featured (a post about the project) beats the code.
+  const lead: LinkKey = p.links.post ? 'post' : 'code';
+  const ordered = [...LINKS.filter(([key]) => key === lead), ...LINKS.filter(([key]) => key !== lead)];
+  const items = ordered.map(([key, label]) => {
     const href = p.links[key];
     const github = key === 'code' && !!href && /github\.com/.test(href);
     return {
       href,
       label: p.linkLabels?.[key] ?? (github ? 'Code on GitHub' : label),
-      primary: key === 'code',
+      primary: key === lead,
       icon: github ? GITHUB_ICON : '',
     };
   });
@@ -385,6 +388,7 @@ export function renderPageBody(p: Project, env: PageEnv): string {
     .join('');
   return `
       <div class="pp-hero wide">
+        <p class="pp-crumb"><a href="/projects/">&larr; All projects</a></p>
         <p class="pp-meta">${orgPill(p)}<span>${meta}</span></p>
         <h1 class="pp-name">${txt(p.name)}</h1>
         <p class="pp-tagline">${txt(p.tagline)}</p>
