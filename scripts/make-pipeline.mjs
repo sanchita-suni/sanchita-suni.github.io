@@ -39,6 +39,20 @@ const PIPELINES = {
     { main: ['Alert policy'], sub: ['where, how close,', 'what matters most'] },
     { main: ['Speech'], sub: ['“car ahead, left”;', 'vibrates when close'], alert: true },
   ],
+  suryanetra: [
+    { main: ['Coordinates'], sub: ['the claimed address,', 'as latitude, longitude'] },
+    { main: ['Satellite tile'], sub: ['zoom 20,', '640 × 640'] },
+    { main: ['YOLOv8n'], sub: ['finds the panels;', 'each box must hit 0.35'] },
+    { main: ['Buffer check'], sub: ['inside the circle?', 'or within 20 m?'] },
+    { main: ['Verdict'], sub: ['verified, not verified', 'or needs appeal'], alert: true },
+  ],
+  'ocular-disease-detection': [
+    { main: ['Both eyes'], sub: ['left and right', 'fundus photos'] },
+    { main: ['Input check'], sub: ['turns away anything', 'that isn’t a fundus'] },
+    { main: ['Prepare'], sub: ['crop to 384 × 384,', 'mirror the right eye'] },
+    { main: ['ConvNeXt-Small'], sub: ['one network,', 'both eyes, joined'] },
+    { main: ['8 conditions'], sub: ['a threshold for each,', 'set on validation'], alert: true },
+  ],
 };
 
 const slug = process.argv[2];

@@ -123,6 +123,21 @@
   }
 }
 
+/* Phones: with the résumé in the nav, Experience steps out so every link still fits on one line.
+   It's one scroll down on the home page, and the résumé covers it. */
+@media (max-width: 540px) {
+  .site-nav a[data-section="experience"] {
+    display: none;
+  }
+}
+
+/* The smallest phones (320px): About too. */
+@media (max-width: 340px) {
+  .site-nav a[data-section="about"] {
+    display: none;
+  }
+}
+
 /* The narrowest phones (360px and under): tighter still. */
 @media (max-width: 380px) {
   .site-header {
