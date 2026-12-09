@@ -48,14 +48,6 @@
   -webkit-text-fill-color: transparent;
 }
 
-.work__kicker {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(20px, 2vw, 28px);
-  line-height: 1.2;
-  color: var(--rose-hi);
-}
-
 /* ── Layout: emblem (sticky) + cards ── */
 .work__layout {
   display: grid;

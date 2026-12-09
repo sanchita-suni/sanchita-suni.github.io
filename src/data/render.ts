@@ -213,7 +213,8 @@ export const projectCount = () => sortedProjects().length;
 
 export interface Writing {
   sources: Record<string, { name: string; home: string }>;
-  items: { source: string; title: string; url: string; date: string }[];
+  /** `video`: the YouTube video a post embeds, shown with it as one item. */
+  items: { source: string; title: string; url: string; date: string; video?: { url: string; thumb?: string } }[];
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -229,12 +230,25 @@ export function renderWriting(w: Writing): string {
     .map((i) => {
       const d = new Date(i.date);
       const when = `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+      const v = i.video;
+      // The thumbnail repeats the Watch link for the mouse, so it's skipped by keyboard and screen readers.
+      const thumb = v?.thumb
+        ? `<a class="post__thumb" href="${esc(v.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-cursor="play">
+                <img src="${esc(v.thumb)}" alt="" width="640" height="360" loading="lazy" decoding="async" />
+                <span class="post__play"><svg viewBox="0 0 16 16" width="14" height="14" focusable="false"><path d="M5 3.2v9.6L12.6 8z" fill="currentColor" /></svg></span>
+              </a>`
+        : '';
+      const watch = v
+        ? `<a class="post__watch" href="${esc(v.url)}" target="_blank" rel="noopener" data-cursor="play">Watch the video<span class="visually-hidden">: ${txt(i.title)}</span> <span aria-hidden="true">&rarr;</span></a>`
+        : '';
       return `
-            <li>
-              <a class="post" href="${esc(i.url)}" target="_blank" rel="noopener" data-cursor="open">
+            <li class="post">
+              ${thumb}
+              <a class="post__link" href="${esc(i.url)}" target="_blank" rel="noopener" data-cursor="open">
                 <span class="post__meta">${esc(w.sources[i.source]?.name ?? i.source)} &middot; ${when}</span>
                 <span class="post__title">${txt(i.title)}</span>
               </a>
+              ${watch}
             </li>`;
     })
     .join('');

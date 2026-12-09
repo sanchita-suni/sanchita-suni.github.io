@@ -18,19 +18,31 @@
       "source": "devto",
       "title": "Building a Compliant BFSI Voice Agent",
       "url": "https://dev.to/sanchita_sunil/building-a-compliant-bfsi-voice-agent-e4d",
-      "date": "2026-07-16T11:34:25Z"
+      "date": "2026-07-16T11:34:25Z",
+      "video": {
+        "url": "https://www.youtube.com/watch?v=qh0RoYac0No",
+        "thumb": "/writing/qh0RoYac0No.webp"
+      }
     },
     {
       "source": "devto",
       "title": "Building a fully autonomous AI Receptionist",
       "url": "https://dev.to/sanchita_sunil/building-a-fully-autonomous-ai-receptionist-1394",
-      "date": "2026-07-02T10:04:36Z"
+      "date": "2026-07-02T10:04:36Z",
+      "video": {
+        "url": "https://www.youtube.com/watch?v=eCbejEt78sw",
+        "thumb": "/writing/eCbejEt78sw.webp"
+      }
     },
     {
       "source": "devto",
       "title": "I Gave OpenClaw a Voice and It Ordered Me Dinner",
       "url": "https://dev.to/sanchita_sunil/i-gave-openclaw-a-voice-and-it-ordered-me-dinner-40og",
-      "date": "2026-06-03T09:09:15Z"
+      "date": "2026-06-03T09:09:15Z",
+      "video": {
+        "url": "https://www.youtube.com/watch?v=ypqzB093VLc",
+        "thumb": "/writing/ypqzB093VLc.webp"
+      }
     }
   ]
 }

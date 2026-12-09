@@ -5,12 +5,18 @@
 // Reads the public feeds of Dev.to, Substack and YouTube and writes src/data/writing.json (which
 // is committed, so builds never depend on these services). Re-run it after publishing something.
 // A feed that fails or is empty is skipped, and its earlier items are kept.
+//
+// A Dev.to post that embeds a YouTube video gets that video too (`video`), with its thumbnail
+// saved as public/writing/<video id>.webp, so the post and its video show as one item.
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import sharp from 'sharp';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data', 'writing.json');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = join(ROOT, 'src', 'data', 'writing.json');
+const THUMBS = join(ROOT, 'public', 'writing');
 const PER_SOURCE = 3;
 
 const SOURCES = {
@@ -19,18 +25,48 @@ const SOURCES = {
   youtube: { name: 'YouTube', home: 'https://www.youtube.com/@sans_stack' },
 };
 
-const get = async (url) => {
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const get = async (url, tries = 4) => {
   const res = await fetch(url, { headers: { 'user-agent': 'portfolio-site-build' } });
+  // Dev.to rate-limits quick runs of requests: wait and try again.
+  if (res.status === 429 && tries > 1) return sleep(2000).then(() => get(url, tries - 1));
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.text();
 };
+const YT_ID = /(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/|\{% (?:youtube|embed) )([\w-]{11})/;
+
+/** Saves a 640px WebP of the video's thumbnail; returns its public path, or undefined. */
+async function thumbnail(id) {
+  const out = join(THUMBS, `${id}.webp`);
+  if (!existsSync(out)) {
+    let img;
+    for (const size of ['maxresdefault', 'sddefault', 'hqdefault']) {
+      const res = await fetch(`https://i.ytimg.com/vi/${id}/${size}.jpg`);
+      if (res.ok) { img = Buffer.from(await res.arrayBuffer()); break; }
+    }
+    if (!img) return undefined;
+    mkdirSync(THUMBS, { recursive: true });
+    // 16:9 (the smaller sizes are letterboxed to 4:3).
+    await sharp(img).resize({ width: 640, height: 360, fit: 'cover' }).webp({ quality: 78 }).toFile(out);
+  }
+  return `/writing/${id}.webp`;
+}
 const unwrap = (s = '') => s.replace(/^<!\[CDATA\[|\]\]>$/g, '').trim();
 const tag = (xml, name) => unwrap(xml.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`))?.[1]);
 
 const readers = {
   async devto() {
     const items = JSON.parse(await get('https://dev.to/api/articles?username=sanchita_sunil&per_page=10'));
-    return items.map((a) => ({ title: a.title, url: a.url, date: a.published_at }));
+    const out = [];
+    for (const a of items.slice(0, PER_SOURCE)) {
+      const item = { title: a.title, url: a.url, date: a.published_at };
+      await sleep(600);
+      const body = JSON.parse(await get(`https://dev.to/api/articles/${a.id}`)).body_markdown ?? '';
+      const id = body.match(YT_ID)?.[1];
+      if (id) item.video = { url: `https://www.youtube.com/watch?v=${id}`, thumb: await thumbnail(id) };
+      out.push(item);
+    }
+    return out;
   },
   async substack() {
     const xml = await get('https://waitihaveanidea.substack.com/feed');

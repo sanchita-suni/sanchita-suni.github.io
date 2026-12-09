@@ -27,4 +27,4 @@ export const RESUME_URL = '/resume.pdf';
 /** "Hear it from me" button: shown only once public/intro.mp3 exists. */
 export const INTRO_AUDIO_URL = '/intro.mp3';
 /** Link on the "Featured by OpenClaw" recognition. Empty: the text shows without a link. */
-export const OPENCLAW_POST_URL = '';
+export const OPENCLAW_POST_URL = 'https://www.instagram.com/p/DbJcoClDtU7/';

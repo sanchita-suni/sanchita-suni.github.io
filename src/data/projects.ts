@@ -448,8 +448,9 @@ export const PROJECTS: Project[] = [
       story: 'https://dev.to/sanchita_sunil/i-gave-openclaw-a-voice-and-it-ordered-me-dinner-40og',
       video: 'https://www.youtube.com/watch?v=ypqzB093VLc',
       docs: 'https://dev.to/sanchita_sunil/notes-from-the-openclaw-voice-tutorial-4ngg',
+      post: 'https://www.instagram.com/p/DbJcoClDtU7/',
     },
-    linkLabels: { docs: 'Configuration notes' },
+    linkLabels: { docs: 'Configuration notes', post: 'Featured by OpenClaw' },
     fallback: 'waveform',
     og: 'og.jpg',
     status: "Open source in Murf AI's cookbook.",
@@ -488,11 +489,6 @@ export const PROJECTS: Project[] = [
           'A short filler ("let me check that for you") plays 100 ms after you stop talking, to cover the wait. When it overlapped the real reply, one clipped the other, so fillers got a speaker channel of their own.',
           'Speech-to-text heard "Kadhai Paneer" as "car die panel". After each reply, the names it mentions are passed to the next turn as keyterms, which fixed it.',
           'The first turn is slow: 15 to 50 seconds in my runs, while OpenClaw starts up and connects to Swiggy. Warming up during the intro and the fillers hide some of that. After that, first audio comes 5 to 10 seconds after you stop talking.',
-        ],
-      },
-      next: {
-        body: [
-          'Take OpenClaw out of the loop on tool-heavy turns, wiring those tool calls in directly and running them in parallel, to bring the first turn down.',
         ],
       },
     },
@@ -749,6 +745,6 @@ export const categories = (p: Project): Category[] => [p.category, ...(p.also ??
  */
 export function projectHref(p: Project, base: string): { href: string; external: boolean } | null {
   if (p.page) return { href: `${base}projects/${p.slug}/`, external: false };
-  const url = p.links.story ?? p.links.code ?? p.links.live;
+  const url = p.links.code ?? p.links.story ?? p.links.live;
   return url ? { href: url, external: true } : null;
 }
