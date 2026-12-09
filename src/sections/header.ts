@@ -31,6 +31,8 @@ export function initHeader(): void {
   header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
   raf = requestAnimationFrame(update);
 
+  initSearchButton(header);
+
   // The section crossing the 35% line is the current one.
   const links = new Map<Element, HTMLAnchorElement>();
   for (const a of header.querySelectorAll<HTMLAnchorElement>('a[data-section]')) {
@@ -57,4 +59,26 @@ export function initHeader(): void {
     { rootMargin: '-35% 0px -65% 0px' },
   );
   for (const el of links.keys()) io.observe(el);
+}
+
+/**
+ * The Search button (hidden without JavaScript, since it needs it), plus / and Ctrl/Cmd+K from
+ * anywhere. The search itself (src/sections/search.ts) is loaded on first use.
+ */
+function initSearchButton(header: HTMLElement): void {
+  const button = header.querySelector<HTMLButtonElement>('.site-search');
+  if (!button) return;
+  button.hidden = false;
+  const open = () => void import('./search').then((m) => m.openSearch(button));
+  button.addEventListener('click', open);
+  document.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement | null;
+    const typing = !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    const slash = e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey;
+    const cmdK = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k';
+    if (!slash && !cmdK) return;
+    if (document.querySelector('dialog.search[open]')) return;
+    e.preventDefault();
+    open();
+  });
 }

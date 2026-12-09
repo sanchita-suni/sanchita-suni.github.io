@@ -107,6 +107,8 @@ export interface Project {
   about?: string[];
   /** Small honest notes, shown as "Fine print". */
   caveats?: string[];
+  /** Not shown: other words the site search should find it by (what people might call it). */
+  search?: string;
 }
 
 export type LinkKey = keyof Project['links'];
@@ -514,6 +516,7 @@ export const PROJECTS: Project[] = [
       { value: 'Auto-call', label: 'to family if you go silent' },
     ],
     stack: 'Python, FastAPI, WebSockets, Deepgram, Groq, Murf Falcon, Twilio',
+    search: 'A personal safety agent for emergencies and danger: SOS alerts, calling for help, safety for women and anyone at risk.',
     links: { code: gh('sanchita-suni/Calyx') },
     media: { poster: 'main-screen.webp', fit: 'portrait' },
     og: 'og.jpg',
@@ -708,15 +711,85 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: 'lumos',
-    page: false,
+    page: true,
     name: 'Lumos',
-    year: 2025,
+    year: 2026,
+    date: 'Dec 2026',
     category: 'ML and vision',
-    meta: '',
-    tagline: '',
-    summary: 'Describes surroundings aloud for blind users, online and on-device. Top 15, Hackoween.',
-    stack: 'React Native, TFLite, Gemini',
-    links: { code: gh('sanchita-suni/Lumos') },
+    meta: 'Dec 2026. First built at Hackoween 2025 (Top 15), then rebuilt to run on the phone.',
+    tagline: "A phone that watches the path ahead and says what's coming, fully offline.",
+    summary: 'Spoken obstacle alerts for blind and low-vision pedestrians, from a model that runs on the phone. Top 15, Hackoween.',
+    facts: [
+      { value: '0.577', label: 'mAP@0.5 on 3,181 unseen test images' },
+      { value: '11.5 MB', label: 'model, no network needed' },
+      { value: '8 to 9 FPS', label: 'on a phone CPU' },
+    ],
+    stack: 'Flutter, Dart, YOLOv8s, TFLite (LiteRT) INT8, Python, Ultralytics, Open Images V7',
+    links: {
+      code: gh('sanchita-suni/Lumos'),
+      results: 'https://github.com/sanchita-suni/Lumos/blob/main/results/RESULTS.md',
+    },
+    media: { poster: 'debug.webp', fit: 'portrait' },
+    og: 'og.jpg',
+    team: { size: 1, context: 'first version with a team of four at Hackoween 2025' },
+    status: 'Research prototype, tested on held-out images and on one phone.',
+    question: 'What if your phone could *see the path ahead* for you?',
+    search: 'Accessibility and assistive technology for blind and visually impaired people: obstacle detection and navigation help while walking.',
+    sections: {
+      why: {
+        heading: "A cane can't see the bicycle coming.",
+        body: [
+          "A white cane or a guide dog is excellent at what's right in front of your feet, but says little about what's a few metres ahead: a bicycle, a car parked across the pavement, a flight of stairs, the door you're looking for. Many assistive apps send camera frames to a server, which adds delay, costs data and fails without signal. I wanted a second pair of eyes that runs on an ordinary phone, works offline and only speaks when it matters.",
+        ],
+      },
+      how: {
+        heading: 'Everything runs on the phone.',
+        body: [
+          'The camera sends 480p frames, one at a time. If the detector is busy, new frames are dropped, so delays never pile up.',
+          'Each frame is rotated and fitted into 320 × 320, then a YOLOv8s model I fine-tuned on 15 street and indoor obstacles (people, cars, bicycles, stairs, doors and more) finds them. It is quantised to 8-bit integers: 11.5 MB, and it runs on the phone\'s CPU.',
+          "Then it decides what to say. Direction comes from where the object is in the frame (left, ahead or right), \"close\" from how tall it is, and vehicles, stairs and doors come first. An object has to show up in two frames in a row, each kind waits 5 seconds before it's announced again, and close obstacles also make the phone vibrate.",
+        ],
+        figure: {
+          src: 'pipeline.svg',
+          srcNarrow: 'pipeline-narrow.svg',
+          alt: 'Pipeline: camera frames are prepared, a YOLOv8s model on the phone finds obstacles, an alert policy picks what matters, and the phone speaks it',
+          caption: 'It only speaks when the voice is free, so alerts never queue up and go stale.',
+        },
+      },
+      broke: {
+        label: 'How well it works',
+        heading: 'Tested once, on 3,181 images it never saw.',
+        body: [
+          'I built the dataset from Open Images: 28,344 training images across the 15 classes. Every setting, and the choice of which model to keep, used the validation images only. The test images were run once, at the end.',
+          'On them it scores 0.577 mAP@0.5, almost the same as on validation, so tuning didn\'t overfit. It\'s best at dogs (0.935), buses and trucks, and worst at benches (0.104), street lights and tables. Stairs, the class that matters most for safety, reaches 0.60.',
+          "Shrinking the model to 8-bit integers halved its size, from 22.4 MB to 11.5 MB, for a 0.013 drop in validation mAP@0.5. On a Samsung phone it runs at 8 to 9 frames a second, with 90 to 100 ms per detection.",
+        ],
+        table: {
+          caption: 'The final model, before quantisation. Validation: 1,204 images. Test: 3,181.',
+          head: ['', 'Validation', 'Test'],
+          rows: [
+            ['mAP@0.5', '0.580', '0.577'],
+            ['mAP@0.5:0.95', '0.451', '0.422'],
+            ['Precision', '0.620', '0.624'],
+            ['Recall', '0.575', '0.574'],
+          ],
+        },
+      },
+      gallery: [
+        { src: 'ready.webp', alt: 'Lumos ready to start, with a large Start button under the camera view', caption: 'Ready: one big, high-contrast button (with TalkBack on, double-tap it).' },
+        { src: 'navigation.webp', alt: 'Lumos while navigating, with a large Stop button', caption: 'Navigating.' },
+      ],
+      next: {
+        body: [
+          'Add real distances with a depth model (Depth Anything V2, already converted for the phone), so it can say "chair, 2 metres, left". Track objects to warn about things coming closer, collect more data for stairs, kerbs and Indian streets, and test it with visually impaired people.',
+        ],
+      },
+    },
+    caveats: [
+      "A research prototype, not a mobility aid. It doesn't replace a cane, a guide dog or mobility training.",
+      '"Close" is estimated from the size of the box, not measured. Kerbs, potholes and drop-offs aren\'t detected yet.',
+      'The first version was a React Native app built with a team of four at Hackoween 2025. This on-device version, with its own dataset and model, is my own continuation.',
+    ],
   },
 ];
 

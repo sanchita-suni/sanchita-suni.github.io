@@ -1,0 +1,269 @@
+/* ── Site search ──────────────────────────────────────────────────────────────
+   The header's Search button, and the dialog it opens (src/sections/search.ts). */
+
+.site-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--muted-on-green);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.site-search[hidden] {
+  display: none;
+}
+
+.site-search:hover,
+.site-search:focus-visible {
+  color: var(--ivory);
+}
+
+.site-search svg {
+  flex: none;
+}
+
+/* Phones: just the magnifier (the button keeps its name for screen readers). */
+@media (max-width: 600px) {
+  .site-search__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* The dialog */
+.search {
+  width: min(640px, calc(100vw - 32px));
+  max-height: min(640px, calc(100dvh - 96px));
+  margin: clamp(56px, 12vh, 120px) auto auto;
+  padding: 0;
+  overflow: hidden;
+  color: var(--ivory);
+  background: var(--phthalo);
+  border: 1px solid var(--dim-on-green);
+  border-radius: 18px;
+  box-shadow: 0 30px 80px rgba(5, 18, 12, 0.6);
+}
+
+.search[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.search::backdrop {
+  background: rgba(8, 24, 17, 0.62);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+/* The page behind doesn't scroll while searching. */
+html.search-open {
+  overflow: hidden;
+}
+
+/* The custom cursor sits under the dialog, so the dialog uses the normal one. */
+.has-cursor .search,
+.has-cursor .search * {
+  cursor: auto !important;
+}
+
+.has-cursor .search a,
+.has-cursor .search button {
+  cursor: pointer !important;
+}
+
+.has-cursor .search input {
+  cursor: text !important;
+}
+
+.search__bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--dim-on-green);
+}
+
+.search__icon {
+  flex: none;
+  color: var(--rose-hi);
+}
+
+.search__input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0;
+  font: inherit;
+  font-size: 18px;
+  color: var(--ivory);
+  background: none;
+  border: 0;
+  outline: none;
+}
+
+.search__input::placeholder {
+  color: var(--muted-on-green);
+}
+
+.search__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search__close {
+  flex: none;
+  padding: 3px 8px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--muted-on-green);
+  background: none;
+  border: 1px solid var(--dim-on-green);
+  border-radius: 6px;
+}
+
+.search__close:hover,
+.search__close:focus-visible {
+  color: var(--ivory);
+}
+
+.search__try {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 16px 18px 18px;
+}
+
+.search__try[hidden] {
+  display: none;
+}
+
+.search__try-label {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted-on-green);
+}
+
+.search__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search__chip {
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text-on-green);
+  background: none;
+  border: 1px solid var(--dim-on-green);
+  border-radius: 999px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.search__chip:hover,
+.search__chip:focus-visible {
+  color: var(--ivory);
+  border-color: var(--rose);
+}
+
+.search__status {
+  margin: 0;
+  padding: 0 18px;
+  font-size: 13px;
+  color: var(--muted-on-green);
+}
+
+.search__status:not(:empty) {
+  padding-top: 14px;
+  padding-bottom: 6px;
+}
+
+.search__results {
+  margin: 0;
+  padding: 0 8px 10px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.search__hit {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px;
+  border-radius: 10px;
+  outline: none;
+}
+
+.search__hit:hover,
+.search__hit:focus-visible {
+  background: rgba(244, 238, 224, 0.06);
+}
+
+.search__hit:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--rose-hi);
+}
+
+.search__kind {
+  font-size: 12px;
+  color: var(--rose-hi);
+}
+
+.search__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.search__title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1.25;
+  color: var(--ivory);
+}
+
+.search__sub {
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--muted-on-green);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.search__go {
+  color: var(--muted-on-green);
+}
+
+.search__hit:hover .search__go,
+.search__hit:focus-visible .search__go {
+  color: var(--rose-hi);
+}
+
+@media (max-width: 600px) {
+  .search {
+    margin-top: 16px;
+    max-height: calc(100dvh - 32px);
+  }
+
+  .search__hit {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .search__kind {
+    grid-column: 1 / -1;
+    margin-bottom: -6px;
+  }
+}

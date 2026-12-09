@@ -32,6 +32,13 @@ const PIPELINES = {
     { main: ['Murf Falcon'], sub: ['10 voice profiles,', 'switched on the fly'] },
     { main: ['Guardian', 'Relay'], sub: ['texts your location,', 'calls your contact'], alert: true },
   ],
+  lumos: [
+    { main: ['Camera'], sub: ['480p frames,', 'one at a time'] },
+    { main: ['Prepare'], sub: ['rotate, then fit', 'into 320 × 320'] },
+    { main: ['YOLOv8s'], sub: ['INT8, on the phone,', '15 obstacle classes'] },
+    { main: ['Alert policy'], sub: ['where, how close,', 'what matters most'] },
+    { main: ['Speech'], sub: ['“car ahead, left”;', 'vibrates when close'], alert: true },
+  ],
 };
 
 const slug = process.argv[2];

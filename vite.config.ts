@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import * as site from './src/site.config.ts';
 import { PROJECTS } from './src/data/projects.ts';
 import { renderPageBody, renderPageHead, type PageEnv } from './src/data/page.ts';
+import { buildSearchIndex } from './src/data/search.ts';
 import { projectCount, renderChips, renderFeatured, renderMore, renderRows, renderWriting, type RenderEnv, type Writing } from './src/data/render.ts';
 
 // The site is served from the root of https://sanchita-suni.github.io/. To build for a sub-path
@@ -205,6 +206,38 @@ function preloadFonts(): Plugin {
   };
 }
 
+// search-index.json: what the site search (src/sections/search.ts) looks through. Built from the
+// project data, writing.json and the site links; served from memory by the dev server.
+function searchIndex(): Plugin {
+  const json = () => {
+    const writing = JSON.parse(readFileSync(resolve(root, 'src/data/writing.json'), 'utf8')) as Writing;
+    const links = [
+      { title: 'LinkedIn', url: site.LINKEDIN_URL, keys: 'linkedin profile' },
+      { title: 'GitHub', url: site.GITHUB_URL, keys: 'github code repositories repos' },
+      { title: 'YouTube', url: site.YOUTUBE_URL, keys: 'youtube videos channel' },
+      { title: 'Instagram', url: site.INSTAGRAM_URL, keys: 'instagram' },
+      { title: 'Substack', url: site.SUBSTACK_URL, keys: 'substack newsletter writing' },
+      { title: 'Dev.to', url: site.DEVTO_URL, keys: 'dev.to devto blog writing' },
+      { title: 'Email', url: `mailto:${site.EMAIL}`, keys: `email mail contact ${site.EMAIL}` },
+    ];
+    const resumeUrl = publicFile(site.RESUME_URL) ? base + site.RESUME_URL.replace(/^\//, '') : undefined;
+    return JSON.stringify(buildSearchIndex({ base, writing, links, resumeUrl }));
+  };
+  return {
+    name: 'search-index',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url?.split('?')[0] !== `${base}search-index.json`) return next();
+        res.setHeader('content-type', 'application/json');
+        res.end(json());
+      });
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'search-index.json', source: json() });
+    },
+  };
+}
+
 // sitemap.xml: the home page, All projects, and every project page that exists (page: true).
 function sitemap(): Plugin {
   return {
@@ -224,7 +257,7 @@ function sitemap(): Plugin {
 
 export default defineConfig({
   base,
-  plugins: [siteConstants(), preloadFonts(), sitemap(), dropSourcePhotos()],
+  plugins: [siteConstants(), preloadFonts(), sitemap(), searchIndex(), dropSourcePhotos()],
   build: {
     target: 'es2020',
     rollupOptions: {

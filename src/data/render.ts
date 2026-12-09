@@ -146,15 +146,17 @@ function card(p: Project, i: number, env: RenderEnv): string {
           </li>`;
 }
 
-/** A small card: the rest of the featured projects. */
+/** A small card: the rest of the featured projects, as a compact row (picture, then text). */
 function mini(p: Project, env: RenderEnv): string {
   return `
           <li class="mini">
             ${cardMedia(p, env, MINI_SIZES)}
-            <p class="card__meta">${orgPill(p)}${txt(p.meta)}</p>
-            <h3 class="mini__name">${txt(p.name)}</h3>
-            <p class="mini__tagline">${txt(p.tagline)}</p>
-            ${storyLink(p, env, 'card__link')}
+            <div class="mini__body">
+              <p class="card__meta">${orgPill(p)}${txt(p.meta)}</p>
+              <h3 class="mini__name">${txt(p.name)}</h3>
+              <p class="mini__tagline">${txt(p.tagline)}</p>
+              ${storyLink(p, env, 'card__link')}
+            </div>
           </li>`;
 }
 
@@ -214,7 +216,7 @@ export const projectCount = () => sortedProjects().length;
 export interface Writing {
   sources: Record<string, { name: string; home: string }>;
   /** `video`: the YouTube video a post embeds, shown with it as one item. */
-  items: { source: string; title: string; url: string; date: string; video?: { url: string; thumb?: string } }[];
+  items: { source: string; title: string; url: string; date: string; description?: string; video?: { url: string; thumb?: string } }[];
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

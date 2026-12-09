@@ -51,9 +51,9 @@
 /* ── Layout: emblem (sticky) + cards ── */
 .work__layout {
   display: grid;
-  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
   column-gap: clamp(40px, 5vw, 88px);
-  padding-top: clamp(56px, 9vh, 96px);
+  padding-top: clamp(48px, 7vh, 72px);
 }
 
 .work__emblem {
@@ -85,7 +85,7 @@
 
 .work__list {
   display: grid;
-  gap: clamp(88px, 16vh, 160px);
+  gap: clamp(56px, 10vh, 96px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -194,7 +194,7 @@
 }
 
 .card__body {
-  padding-top: 28px;
+  padding-top: 22px;
 }
 
 .card__meta {
@@ -227,7 +227,7 @@
 
 .card__tagline {
   max-width: 34ch;
-  margin: 0 0 28px;
+  margin: 0 0 20px;
   font-size: clamp(18px, 1.6vw, 22px);
   line-height: 1.4;
   color: var(--ivory);
@@ -237,8 +237,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 18px clamp(24px, 3vw, 48px);
-  margin: 0 0 28px;
+  gap: 14px clamp(24px, 3vw, 44px);
+  margin: 0 0 20px;
   padding: 0;
   list-style: none;
 }
@@ -311,7 +311,7 @@
 
 /* ── More work: two small cards, then All projects ── */
 .work__more {
-  padding-top: clamp(96px, 16vh, 160px);
+  padding-top: clamp(64px, 10vh, 104px);
 }
 
 .work__minis {
@@ -325,31 +325,39 @@
 
 .mini {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+  gap: clamp(16px, 2vw, 28px);
+  align-items: center;
 }
 
 .mini .card__media {
-  margin-bottom: 22px;
-  border-radius: 14px;
+  border-radius: 12px;
+}
+
+.mini .card__meta {
+  margin-bottom: 8px;
+  font-size: 12px;
 }
 
 .mini__name {
   margin: 0 0 8px;
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(26px, 2.4vw, 34px);
+  font-size: clamp(22px, 2vw, 28px);
   line-height: 1.1;
   color: var(--ivory);
 }
 
 .mini__tagline {
-  margin: 0 0 18px;
-  font-size: 16px;
+  margin: 0 0 12px;
+  font-size: 15px;
   line-height: 1.5;
   color: var(--text-on-green);
 }
 
 .work__all {
-  margin: clamp(56px, 9vh, 88px) 0 0;
+  margin: clamp(40px, 7vh, 64px) 0 0;
   text-align: center;
 }
 
@@ -369,7 +377,7 @@
   }
 
   .work__list {
-    gap: 72px;
+    gap: 56px;
   }
 
   .card__media {
@@ -378,6 +386,12 @@
 
   .work__minis {
     grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .mini {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    align-items: start;
   }
 }
 

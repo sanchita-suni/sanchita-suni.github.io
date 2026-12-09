@@ -19,6 +19,7 @@
       "title": "Building a Compliant BFSI Voice Agent",
       "url": "https://dev.to/sanchita_sunil/building-a-compliant-bfsi-voice-agent-e4d",
       "date": "2026-07-16T11:34:25Z",
+      "description": "Financial services is one of the most heavily regulated spaces to put a voice AI agent into. Whether it's a payment reminder, a KYC verification call or a fraud alert, the conversation is bound by rules. The common thread across all of them is what your agent says, when it says it, and to whom — and these are no longer just a UX choice. Reveal an account detail before verifying who's on the line,…",
       "video": {
         "url": "https://www.youtube.com/watch?v=qh0RoYac0No",
         "thumb": "/writing/qh0RoYac0No.webp"
@@ -29,6 +30,7 @@
       "title": "Building a fully autonomous AI Receptionist",
       "url": "https://dev.to/sanchita_sunil/building-a-fully-autonomous-ai-receptionist-1394",
       "date": "2026-07-02T10:04:36Z",
+      "description": "We have spent years building interfaces that require people to learn them – apps, chatbots, dashboards – and the entire time, the most natural interface we have ever had, the phone call, has been sitting there, mostly automated by hold music and press-one-for-billing menus.",
       "video": {
         "url": "https://www.youtube.com/watch?v=eCbejEt78sw",
         "thumb": "/writing/eCbejEt78sw.webp"
@@ -39,6 +41,7 @@
       "title": "I Gave OpenClaw a Voice and It Ordered Me Dinner",
       "url": "https://dev.to/sanchita_sunil/i-gave-openclaw-a-voice-and-it-ordered-me-dinner-40og",
       "date": "2026-06-03T09:09:15Z",
+      "description": "How I wired OpenClaw to a microphone, a Murf Falcon voice, and a Swiggy account — and what I learned building a real-time voice agent in 800 lines of TypeScript.",
       "video": {
         "url": "https://www.youtube.com/watch?v=ypqzB093VLc",
         "thumb": "/writing/ypqzB093VLc.webp"

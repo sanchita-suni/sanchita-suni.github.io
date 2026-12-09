@@ -15,6 +15,7 @@
     "web:images": "node scripts/make-web-images.mjs",
     "og:image": "node scripts/make-og.mjs",
     "writing:fetch": "node scripts/fetch-writing.mjs",
+    "search:model": "node scripts/make-search-model.mjs",
     "pipeline": "node scripts/make-pipeline.mjs"
   },
   "dependencies": {

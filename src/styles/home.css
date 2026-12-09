@@ -1,88 +1,4 @@
-/* ── Home page sections: Start here, Experience and recognition, Writing and video ── */
-
-/* ── Start here: three ways in ── */
-.start {
-  padding: clamp(56px, 9vh, 88px) var(--pad-x) 0;
-  background: var(--phthalo);
-}
-
-.start__inner {
-  max-width: 1280px;
-  margin-inline: auto;
-}
-
-.start__title {
-  margin: 0 0 18px;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.4;
-  color: var(--rose-hi);
-}
-
-.start__list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--dim-on-green);
-}
-
-.start__list li + li {
-  border-left: 1px solid var(--dim-on-green);
-}
-
-.start__link {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "who arrow"
-    "what arrow";
-  gap: 6px 16px;
-  height: 100%;
-  padding: 26px clamp(18px, 2.4vw, 32px) 28px;
-  transition: background-color 0.25s ease;
-}
-
-.start__list li:first-child .start__link {
-  padding-left: 0;
-}
-
-.start__who {
-  grid-area: who;
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(22px, 2vw, 28px);
-  line-height: 1.15;
-  color: var(--ivory);
-  transition: color 0.2s ease;
-}
-
-.start__what {
-  grid-area: what;
-  font-size: 15px;
-  line-height: 1.45;
-  color: var(--muted-on-green);
-}
-
-.start__arrow {
-  grid-area: arrow;
-  align-self: center;
-  font-size: 20px;
-  color: var(--rose);
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.start__link:hover .start__who,
-.start__link:focus-visible .start__who {
-  color: var(--gold-2);
-}
-
-.start__link:hover .start__arrow,
-.start__link:focus-visible .start__arrow {
-  transform: translateX(5px);
-}
+/* ── Home page sections: Experience and recognition, Writing and video ── */
 
 /* ── Experience and recognition ── */
 .xp {
@@ -323,20 +239,31 @@
 
 /* ── Tablets and phones ── */
 @media (max-width: 859px) {
-  .start__list,
-  .xp__grid,
-  .writing__list {
+  .xp__grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .start__list li + li {
-    border-left: 0;
-    border-top: 1px solid var(--dim-on-green);
+  /* Writing and video: a sideways row you swipe through, with the next item peeking in. */
+  .writing__list {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(78%, 340px);
+    gap: 16px;
+    margin-inline: calc(-1 * var(--pad-x));
+    padding-inline: var(--pad-x);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--pad-x);
+    scrollbar-width: none;
   }
 
-  .start__link,
-  .start__list li:first-child .start__link {
-    padding: 20px 0 22px;
+  .writing__list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .writing__list > li {
+    scroll-snap-align: start;
   }
 
   .xp__grid {
@@ -349,8 +276,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .start__arrow,
-  .start__who,
   .post__title,
   .post__thumb img,
   .post__play {

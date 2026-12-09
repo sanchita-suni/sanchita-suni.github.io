@@ -35,6 +35,23 @@ const get = async (url, tries = 4) => {
 };
 const YT_ID = /(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/|\{% (?:youtube|embed) )([\w-]{11})/;
 
+/** The first paragraphs of a Markdown post (no headings, links lists, embeds or code), up to ~400 characters. */
+function opening(md) {
+  const paras = md
+    .replace(/^---[\s\S]*?---/, '')
+    .replace(/```[\s\S]*?```/g, '')
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter((p) => p && !/^(#|\{%|!\[|\||>|[-*] |\d+\. |<)/.test(p) && !/^\*\*?quick links/i.test(p) && p.split(' ').length > 8)
+    .map((p) => p.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`]/g, '').replace(/\s+/g, ' '));
+  let out = '';
+  for (const p of paras) {
+    if (out.length > 250) break;
+    out += (out ? ' ' : '') + p;
+  }
+  return out.length > 400 ? out.slice(0, out.lastIndexOf(' ', 400)) + '…' : out;
+}
+
 /** Saves a 640px WebP of the video's thumbnail; returns its public path, or undefined. */
 async function thumbnail(id) {
   const out = join(THUMBS, `${id}.webp`);
@@ -59,9 +76,12 @@ const readers = {
     const items = JSON.parse(await get('https://dev.to/api/articles?username=sanchita_sunil&per_page=10'));
     const out = [];
     for (const a of items.slice(0, PER_SOURCE)) {
-      const item = { title: a.title, url: a.url, date: a.published_at };
       await sleep(600);
       const body = JSON.parse(await get(`https://dev.to/api/articles/${a.id}`)).body_markdown ?? '';
+      // What the post is about, for the site search: its description, or its opening prose when
+      // the description is just links.
+      const description = /^quick links/i.test(a.description ?? '') || !a.description ? opening(body) : a.description;
+      const item = { title: a.title, url: a.url, date: a.published_at, description };
       const id = body.match(YT_ID)?.[1];
       if (id) item.video = { url: `https://www.youtube.com/watch?v=${id}`, thumb: await thumbnail(id) };
       out.push(item);

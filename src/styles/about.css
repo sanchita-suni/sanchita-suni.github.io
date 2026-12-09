@@ -246,13 +246,14 @@
 @media (max-width: 859px) {
   .about__inner {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 56px;
+    row-gap: 36px;
   }
 
+  /* Smaller on phones, so the story starts within the first screen of the section. */
   .about__figure {
     position: static;
     width: 100%;
-    max-width: min(300px, 80vw);
+    max-width: min(200px, 52vw);
   }
 }
 
