@@ -141,7 +141,7 @@ export const CATEGORIES: Category[] = ['Robotics', 'Hardware', 'Voice AI', 'ML a
 // Unconfirmed dates show only the year. Once you know the month, write it in, e.g. 'Jun 2026'
 // (OpenClaw was probably June), and it appears on the card and orders the list.
 export const FALL_DETECTION_DATE = 'Oct 2026';
-export const OPENCLAW_DATE = '2026';
+export const OPENCLAW_DATE = 'Jun 2026';
 
 const gh = (repo: string) => `https://github.com/${repo}`;
 
