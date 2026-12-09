@@ -745,6 +745,6 @@ export const categories = (p: Project): Category[] => [p.category, ...(p.also ??
  */
 export function projectHref(p: Project, base: string): { href: string; external: boolean } | null {
   if (p.page) return { href: `${base}projects/${p.slug}/`, external: false };
-  const url = p.links.code ?? p.links.story ?? p.links.live;
+  const url = p.links.story ?? p.links.code ?? p.links.live;
   return url ? { href: url, external: true } : null;
 }
