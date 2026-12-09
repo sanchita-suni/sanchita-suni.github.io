@@ -2,6 +2,7 @@
 // project's poster on the right, its name and tagline on the left in the site fonts.
 //
 //   npm run og:image -- trek-buddy
+//   npm run og:image -- openclaw-voice video-poster.jpg   (another image in the folder as the picture)
 //
 // Writes public/work/<slug>/og.jpg (set `og: 'og.jpg'` on the project to use it). Run it again
 // after changing the name, tagline or poster. Uses Playwright's Chromium; the first time, run
@@ -23,7 +24,7 @@ if (!p) {
 }
 
 const dir = join(root, 'public', 'work', p.slug);
-const poster = join(dir, p.media?.poster ?? 'poster.jpg');
+const poster = join(dir, process.argv[3] ?? p.media?.poster ?? 'poster.jpg');
 if (!existsSync(poster)) {
   console.error(`No poster at ${poster}`);
   process.exit(1);
@@ -43,6 +44,7 @@ body { width: 1200px; height: 630px; overflow: hidden; display: flex; align-item
 .meta { font-size: 22px; color: #F2C4B8; margin-bottom: 22px; }
 h1 { font-family: Fraunces; font-weight: 500; font-size: 104px; line-height: 1.02; padding-bottom: .08em; letter-spacing: -0.035em;
   background: linear-gradient(100deg, #CDB27D, #E6D3A5 45%, #C9AD76); -webkit-background-clip: text; color: transparent; }
+h1.long { font-size: 84px; }
 .tagline { margin-top: 28px; font-size: 34px; line-height: 1.3; color: #F4EEE0; max-width: 21ch; text-wrap: balance; }
 .by { margin-top: 44px; font-size: 20px; color: #9DB8AC; }
 .media { flex: none; height: 534px; border-radius: 20px; overflow: hidden; background: #0C241A;
@@ -51,7 +53,7 @@ h1 { font-family: Fraunces; font-weight: 500; font-size: 104px; line-height: 1.0
 </style></head><body>
 <div class="text">
   <p class="meta">${esc([p.date ?? String(p.year), categories(p).join(' / ')].join(' · '))}</p>
-  <h1>${esc(p.name)}</h1>
+  <h1${p.name.length > 12 ? ' class="long"' : ''}>${esc(p.name)}</h1>
   <p class="tagline">${esc(p.tagline)}</p>
   <p class="by">Sanchita Sunil</p>
 </div>

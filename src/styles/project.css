@@ -235,6 +235,23 @@
   transition: none;
 }
 
+/* No media yet: a live waveform or a dot field (the same fallbacks as the home cards). */
+.pp-cover--fallback .card__wave {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pp-cover--fallback .card__dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, var(--gold-flat) 1.15px, transparent 1.75px);
+  background-size: 12px 12px;
+  opacity: 0.6;
+  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 45%, #000 0, rgba(0, 0, 0, 0.35) 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 60% 70% at 50% 45%, #000 0, rgba(0, 0, 0, 0.35) 55%, transparent 100%);
+}
+
 /* Credit for the cover media (e.g. a dataset). */
 .pp-credit {
   margin-top: 12px;
@@ -435,6 +452,15 @@
 
 .pp-gallery--grid .pp-fig--wide {
   grid-column: 1 / -1;
+}
+
+/* An odd tall item left over at the end sits centred under the pair above, not alone on the left. */
+@media (min-width: 760px) {
+  .pp-gallery--grid .pp-fig--tall:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 12px);
+  }
 }
 
 .pp-gallery--grid .pp-fig__frame {
@@ -718,6 +744,18 @@
 
   .pp-gallery--grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* One column: the frame hugs the screen instead of a fixed height (no empty bands on shorter
+     screenshots); very tall ones are still capped. */
+  .pp-gallery--grid .pp-fig--tall .pp-fig__frame {
+    height: auto;
+  }
+
+  .pp-gallery--grid .pp-fig--tall img,
+  .pp-gallery--grid .pp-fig--tall video {
+    height: auto;
+    max-height: min(76vh, 720px);
   }
 
   .pp-scroll__hint {

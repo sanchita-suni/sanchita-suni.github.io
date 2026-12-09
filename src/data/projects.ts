@@ -427,7 +427,7 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: 'openclaw-voice',
-    page: false,
+    page: true,
     name: 'OpenClaw, with a voice',
     year: 2026,
     date: OPENCLAW_DATE,
@@ -442,13 +442,68 @@ export const PROJECTS: Project[] = [
       { value: '~800 lines', label: 'of TypeScript' },
       { value: 'Murf Falcon', label: 'for the voice' },
     ],
-    stack: 'TypeScript, Murf Falcon',
-    links: { story: 'https://dev.to/sanchita_sunil/i-gave-openclaw-a-voice-and-it-ordered-me-dinner-40og' },
+    stack: 'TypeScript, OpenClaw, Swiggy MCP, Deepgram Flux, Murf Falcon, Gemini',
+    links: {
+      code: 'https://github.com/murf-ai/murf-cookbook/tree/main/examples/agents/food_ordering_agent',
+      story: 'https://dev.to/sanchita_sunil/i-gave-openclaw-a-voice-and-it-ordered-me-dinner-40og',
+      video: 'https://www.youtube.com/watch?v=ypqzB093VLc',
+      docs: 'https://dev.to/sanchita_sunil/notes-from-the-openclaw-voice-tutorial-4ngg',
+    },
+    linkLabels: { docs: 'Configuration notes' },
     fallback: 'waveform',
+    og: 'og.jpg',
+    status: "Open source in Murf AI's cookbook.",
+    question: 'What if you could just *say what you want for dinner*, and an agent ordered it?',
+    sections: {
+      why: {
+        heading: 'Voice is the hardest test for an agent.',
+        body: [
+          "In a chat window, a slow agent is fine: you watch it type. On a call, you hear every millisecond of silence, and a full agent reply takes 2 to 4 seconds to write. I wanted to see if OpenClaw could hold a real conversation, out loud, while doing real work.",
+        ],
+      },
+      how: {
+        heading: 'Three streams, one conversation.',
+        body: [
+          'Deepgram Flux turns speech into text and decides when each turn has ended.',
+          "OpenClaw learns how to use Swiggy from a SKILL.md file and calls it over MCP: search, cart, checkout. It hands back each sentence as soon as it's written.",
+          'Murf Falcon speaks each sentence as it arrives. It starts playing in about 130 ms, so you hear the reply while the agent is still writing it.',
+        ],
+        figure: {
+          src: 'pipeline.svg',
+          srcNarrow: 'pipeline-narrow.svg',
+          alt: 'Pipeline: speech goes to Deepgram Flux, then OpenClaw with the Swiggy MCP tools, then Murf Falcon speaks each sentence back',
+          caption: "Speak each sentence as it's written, not the whole reply at the end.",
+        },
+      },
+      video: {
+        youtube: 'ypqzB093VLc',
+        poster: 'video-poster.jpg',
+        caption: "The walkthrough, on Murf AI's channel.",
+      },
+      broke: {
+        label: 'What it took',
+        heading: "Most of the work was making it sound like a conversation.",
+        body: [
+          "OpenClaw's reply coalescer waits for 800 characters before it sends anything, and a spoken reply is 200 to 300. So nothing came through until the whole reply was done. Turning on flushOnEnqueue sends each sentence the moment it's ready.",
+          'A short filler ("let me check that for you") plays 100 ms after you stop talking, to cover the wait. When it overlapped the real reply, one clipped the other, so fillers got a speaker channel of their own.',
+          'Speech-to-text heard "Kadhai Paneer" as "car die panel". After each reply, the names it mentions are passed to the next turn as keyterms, which fixed it.',
+          'The first turn is slow: 15 to 50 seconds in my runs, while OpenClaw starts up and connects to Swiggy. Warming up during the intro and the fillers hide some of that. After that, first audio comes 5 to 10 seconds after you stop talking.',
+        ],
+      },
+      next: {
+        body: [
+          'Take OpenClaw out of the loop on tool-heavy turns, wiring those tool calls in directly and running them in parallel, to bring the first turn down.',
+        ],
+      },
+    },
+    caveats: [
+      'A single-user demo: no wake word, no memory between sessions, no order cancellation, no auth.',
+      'The latency figures are from my own runs, not a benchmark.',
+    ],
   },
   {
     slug: 'calyx',
-    page: false,
+    page: true,
     name: 'Calyx',
     year: 2025,
     date: 'Dec 2025',
@@ -458,12 +513,81 @@ export const PROJECTS: Project[] = [
     tagline: "A voice companion for the moment you can't speak freely.",
     summary: "A voice companion for the moment you can't speak freely.",
     facts: [
-      { value: '<300 ms', label: 'voice persona switch' },
+      { value: '10', label: 'voice profiles' },
       { value: 'Whisper mode', label: "when you're hiding" },
       { value: 'Auto-call', label: 'to family if you go silent' },
     ],
-    stack: 'Murf Falcon',
+    stack: 'Python, FastAPI, WebSockets, Deepgram, Groq, Murf Falcon, Twilio',
     links: { code: gh('sanchita-suni/Calyx') },
+    media: { poster: 'main-screen.webp', fit: 'portrait' },
+    og: 'og.jpg',
+    team: { size: 1 },
+    status: 'Prototype, tested on 43 scripted scenarios.',
+    question: 'What if your phone could call for help *when you can\'t speak*?',
+    sections: {
+      why: {
+        heading: "In danger, a cheerful assistant is the last thing you need.",
+        body: [
+          "Voice assistants are loud and context-blind. If you're hiding, or someone is in the room, a bot reading its answer out loud can make things worse. Calyx is meant to be a silent guardian: it listens, understands what you can't say outright, and acts when you can't.",
+        ],
+      },
+      how: {
+        heading: 'One agent, many voices.',
+        body: [
+          'Deepgram turns your speech into text. A Groq-hosted LLM writes the reply, with tags that switch the mode or raise an alert. Murf Falcon speaks it in one of 10 voice profiles, switching mid-conversation.',
+          'Stealth Mode: whisper, and it whispers back, slow and low, and the app goes silent.',
+          'Covert Ops: "order a pizza" and it plays the pizza place while decoding the order. "Spicy" means the attacker may be armed, "extra napkins" means someone is hurt.',
+          'Decoy Protocol: say "Hey Dad" and it answers as your dad, in a deeper voice, asking where you are.',
+          'Guardian Relay: when the agent decides it\'s needed, when you press SOS, or when you go quiet for 10 seconds, it texts your GPS location to your contacts and places a live AI phone call to the first one.',
+        ],
+        figure: {
+          src: 'pipeline.svg',
+          srcNarrow: 'pipeline-narrow.svg',
+          alt: 'Pipeline: speech goes to Deepgram, then a Groq LLM that adds mode and alert tags, then Murf Falcon speaks in the matching voice, and Guardian Relay texts and calls your contact',
+          caption: 'The tags are stripped before anything is spoken.',
+        },
+      },
+      video: {
+        src: 'walkthrough.mp4',
+        poster: 'walkthrough-poster.jpg',
+        caption: 'The walkthrough of the Techfest build, with narration.',
+      },
+      broke: {
+        label: 'How well it works',
+        heading: 'I wrote 43 test scenarios, and kept 16 of them hidden.',
+        body: [
+          'Clear danger, pizza codes, decoy calls, medical emergencies, false alarms and hyperbole that must not trigger a call, Hinglish, and multi-turn conversations. Each one runs three times through the live agent\'s own code, with only Twilio faked.',
+          'Fixing what failed took the 27 development scenarios from 70% of runs passed to 94%, and false calls from 25% to 0%. The 16 held-out scenarios, never used for tuning, passed 83%.',
+          'The held-out set is worse at calling for help. It missed the call in 6 of 9 runs that needed one: a single message about a smashed window or an overdose gets safety advice, but the contact is never alerted. That is the next thing to fix.',
+        ],
+        table: {
+          caption: 'Share of runs. 27 development scenarios and 16 held-out, 3 runs each.',
+          head: ['', 'Before fixes', 'After', 'Held out'],
+          rows: [
+            ['All checks passed', '70%', '94%', '83%'],
+            ['False calls', '25%', '0%', '0%'],
+            ['Missed calls', '100%', '33%', '67%'],
+          ],
+        },
+      },
+      gallery: [
+        { src: 'stealth-mode.webp', alt: 'Calyx in Stealth Mode', caption: 'Stealth Mode.' },
+        { src: 'covert-ops.webp', alt: 'Calyx in Covert Ops, taking a pizza order', caption: 'Covert Ops, as a pizza order.' },
+        { src: 'decoy-protocol.webp', alt: 'Calyx in Decoy Protocol', caption: 'Decoy Protocol.' },
+        { src: 'incoming-call.webp', alt: 'Guardian Relay calling the emergency contact', caption: 'Guardian Relay calls the contact.' },
+        { src: 'emergency-sms.webp', alt: 'Emergency SMS with a location link, personal details blurred', caption: 'The emergency SMS, details blurred.' },
+      ],
+      next: {
+        body: [
+          'Make single-message threats alert the contact, measure the end-to-end latency (it is logged, but not measured yet), and test with real speech instead of typed messages.',
+        ],
+      },
+    },
+    caveats: [
+      'A hackathon prototype, not an emergency service. If you are in danger, call 112.',
+      'The scenarios are typed, not spoken, and free-text checks are graded by another LLM. 43 scenarios is a small set.',
+      'Screenshots are from the Techfest build. The app screens have since become a chat UI; the call and SMS flow is the same.',
+    ],
   },
   {
     slug: 'passpulse',

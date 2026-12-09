@@ -125,7 +125,11 @@ function linkButtons(p: Project): string {
 /** The cover: the poster in duotone, with the colour layer (the loop, or the poster) on top. */
 function cover(p: Project, env: PageEnv): string {
   const m = resolveMedia(p, env);
-  if (!m.poster && !m.loop) return '';
+  if (!m.poster && !m.loop) {
+    // No media yet: the same fallback as the project's card (a live waveform, or a dot field).
+    const inner = p.fallback === 'waveform' ? '<canvas class="card__wave"></canvas>' : '<div class="card__dots"></div>';
+    return `<div class="pp-cover pp-cover--fallback wide" aria-hidden="true">${inner}</div>`;
+  }
   const file = p.media?.poster ?? 'poster.jpg';
   const sizes = '(max-width: 1260px) 92vw, 1180px';
   const still = (eager: boolean) =>

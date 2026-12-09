@@ -13,8 +13,16 @@ export interface RenderEnv {
 export const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** Escaped text with typographic apostrophes (straight in the data, curly on the page). */
-export const txt = (s: string) => esc(s).replace(/(\w)'(\w)/g, '$1’$2');
+/**
+ * Escaped text with typographic quotes and apostrophes (straight in the data, curly on the page).
+ * A quote at the start or after a space or bracket opens; any other closes (or is an apostrophe).
+ */
+export const txt = (s: string) =>
+  esc(s)
+    .replace(/(^|[\s([])&quot;/g, '$1“')
+    .replace(/&quot;/g, '”')
+    .replace(/(^|[\s([])'(?=\w)/g, '$1‘')
+    .replace(/'/g, '’');
 
 /**
  * The WebP copies (800w, 1600w) that scripts/make-web-images.mjs makes of a public image, as a
