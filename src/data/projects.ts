@@ -1,4 +1,4 @@
-// Single source of truth for the Selected work slideshow (home) and the All projects page.
+// Single source of truth for the Selected work section (home) and the All projects page.
 // Both are rendered into the HTML at build time (see src/data/render.ts and vite.config.ts),
 // so they work without JavaScript.
 //
@@ -17,21 +17,21 @@ export interface Project {
   slug: string;
   name: string;
   year: number;
-  /** Shown on slides, e.g. "Nov 2026". */
+  /** Shown on cards and pages, e.g. "Nov 2026". */
   date?: string;
   category: Category;
   /** More categories the project also belongs to (it shows under each filter). */
   also?: Category[];
   org?: 'Murf AI';
-  /** Slideshow order (1 = first). Omit if the project isn't in the slideshow. */
+  /** Selected work order (1 = first; 1 to 3 get big cards). Omit if it isn't featured. */
   featured?: number;
-  /** Small context line on the slide. */
+  /** Small context line on the card. */
   meta: string;
-  /** One line on the slide. */
+  /** One line on the card and the page. */
   tagline: string;
   /** One line on the All projects list. */
   summary: string;
-  /** Exactly 3 for slides. */
+  /** Exactly 3 for cards (the first is the headline number). */
   facts?: { value: string; label: string }[];
   stack: string;
   links: {
@@ -54,7 +54,7 @@ export interface Project {
    */
   page?: boolean;
   /**
-   * Slide and cover media. `fit: 'portrait'` shows vertical media centred in the 16:9 frame,
+   * Card and cover media. `fit: 'portrait'` shows vertical media centred in the 16:9 frame,
    * with a blurred, darkened copy filling the sides.
    */
   media?: {
@@ -63,10 +63,8 @@ export interface Project {
     fit?: 'cover' | 'contain' | 'portrait';
     /** Credit shown small and muted under the project page's cover. */
     credit?: string;
-    /** false: show the cover and slide media in colour, without the duotone develop. */
+    /** false: show the cover and card media in colour, without the duotone develop. */
     develop?: boolean;
-    /** Different files for the home slide (e.g. a composition that leaves room for its copy). */
-    slide?: { poster?: string; loop?: string };
   };
   /** Link-preview image (1200x630) in public/work/<slug>/; default: the poster. See npm run og:image. */
   og?: string;
@@ -141,7 +139,7 @@ export interface Media {
 export const CATEGORIES: Category[] = ['Robotics', 'Hardware', 'Voice AI', 'ML and vision', 'Software'];
 
 // Unconfirmed dates show only the year. Once you know the month, write it in, e.g. 'Jun 2026'
-// (OpenClaw was probably June), and it appears on the slide and orders the list.
+// (OpenClaw was probably June), and it appears on the card and orders the list.
 export const FALL_DETECTION_DATE = 'Oct 2026';
 export const OPENCLAW_DATE = '2026';
 
@@ -357,15 +355,13 @@ export const PROJECTS: Project[] = [
       results: 'https://github.com/sanchita-suni/Fall-Detection#sisfall-benchmark',
       docs: 'https://github.com/sanchita-suni/Fall-Detection/blob/main/deployment/README.md',
     },
-    // A real SisFall fall drawn as a signal (scripts/fall-trace/), as the cover and slide loop.
-    // Already in the site's colours, so no duotone develop (it would wash out the gold). The slide
-    // version keeps the trace in the top of the frame, clear of the slide's text.
+    // A real SisFall fall drawn as a signal (scripts/fall-trace/), as the cover and card loop.
+    // Already in the site's colours, so no duotone develop (it would wash out the gold).
     media: {
       poster: 'fall_trace_poster.jpg',
       loop: 'fall_trace.mp4',
       credit: 'A real fall from the SisFall dataset (Sucerquia et al., 2017, CC BY 4.0)',
       develop: false,
-      slide: { poster: 'fall_trace_slide_poster.jpg', loop: 'fall_trace_slide.mp4' },
     },
     og: 'og.jpg',
     role: 'I collected the motion data, designed and trained the model, and ran the honest evaluation and SisFall benchmark.',
@@ -613,7 +609,7 @@ export const sortedProjects = (): Project[] =>
     .sort((a, b) => b.p.year - a.p.year || monthOf(b.p.date) - monthOf(a.p.date) || a.i - b.i)
     .map(({ p }) => p);
 
-/** Slideshow projects in `featured` order. */
+/** Selected work projects in `featured` order. */
 export const featuredProjects = (): Project[] =>
   PROJECTS.filter((p) => p.featured).sort((a, b) => (a.featured ?? 0) - (b.featured ?? 0));
 
@@ -623,7 +619,7 @@ export const categorySlug = (c: Category) => c.toLowerCase().replace(/\s+/g, '-'
 export const categories = (p: Project): Category[] => [p.category, ...(p.also ?? [])];
 
 /**
- * Where every link to a project points (slides, the All projects rows): its own page once it
+ * Where every link to a project points (cards, the All projects rows): its own page once it
  * has one, otherwise the story, then the code, then the live site. External links open in a new
  * tab. Null when the project has no link at all.
  */

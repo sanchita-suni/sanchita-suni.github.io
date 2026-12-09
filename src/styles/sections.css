@@ -1,4 +1,4 @@
-/* Placeholders for #work and #log until those sections are built. */
+/* Placeholder for #log until the Build log section is built (SHOW_BUILD_LOG). */
 .placeholder {
   min-height: 40vh;
   display: flex;

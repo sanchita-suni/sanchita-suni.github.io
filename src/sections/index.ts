@@ -3,6 +3,7 @@
 
 import { initAbout } from './about';
 import { initContact } from './contact';
+import { initHeader } from './header';
 import { initWaveforms } from './waveform';
 import { initWork } from './work';
 
@@ -10,6 +11,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 for (const init of [
+  initHeader,
   () => initWork(reduced),
   () => initWaveforms(reduced),
   () => initAbout(reduced),

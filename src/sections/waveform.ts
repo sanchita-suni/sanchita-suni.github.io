@@ -7,7 +7,7 @@ import { Ticker } from '../hero/ticker';
 const BARS = 90;
 
 export function initWaveforms(reduced: boolean): void {
-  const canvases = [...document.querySelectorAll<HTMLCanvasElement>('.slide__wave')];
+  const canvases = [...document.querySelectorAll<HTMLCanvasElement>('.card__wave')];
   if (!canvases.length) return;
 
   const css = getComputedStyle(document.documentElement);

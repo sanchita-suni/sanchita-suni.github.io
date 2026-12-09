@@ -43,8 +43,8 @@
 
     <!--
       Runs before first paint. 'dots' puts the veil over the fallback photo (the dot portrait replaces it);
-      'intro' hides the typed tagline, unless the user prefers reduced motion. If the main script hasn't
-      booted within 3s, both are removed so the fallback photo and the full text are never stuck hidden.
+      'intro' asks for the short dot gather, unless the user prefers reduced motion. If the main script
+      hasn't booted within 3s, both are removed so the fallback photo is never stuck hidden.
     -->
     <script>
       (function (d, w) {
@@ -64,12 +64,7 @@
     <!-- Duotone filter for project media (same mapping as the About photo). -->
     {{include:duotone-filter}}
     <header class="site-header">
-      <nav class="site-nav" aria-label="Primary">
-        <a href="#work">Work</a>
-        {{#if SHOW_BUILD_LOG}}<a href="#log">Build log</a>{{/if}}
-        <a href="#about">About</a>
-        <a href="#contact">Contact</a>
-      </nav>
+      {{include:site-nav}}
     </header>
 
     <main id="main">
@@ -90,37 +85,70 @@
 
         <div class="hero__content">
           <h1 class="hero__title" id="hero-title">Sanchita<br />Sunil</h1>
-          <p class="hero__tagline">
-            I live in a constant state of
-            <span class="idea"
-              ><span class="visually-hidden">“wait, I have an idea!”</span
-              ><span class="idea__typed" aria-hidden="true">“wait, I have an idea!”</span></span
-            >
-          </p>
-          <p class="hero__note">
-            This is where they end up.
-            <a class="hero__down" href="#work" aria-label="Jump to work">
-              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
-                <path d="M8 2.5v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </a>
-          </p>
+          <p class="hero__tagline">I live in a constant state of <span class="idea">&ldquo;wait, I have an idea!&rdquo;</span></p>
+          <ul class="hero__proof" aria-label="Highlights">
+            <li>2nd place, Techfest IIT Bombay</li>
+            <li>Ex-Developer Advocate Intern, Murf AI</li>
+            <li>30+ builds</li>
+          </ul>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#work">See my work</a>
+            {{#if RESUME_URL}}<a class="btn" {{link:RESUME_URL}}>R&eacute;sum&eacute;</a>{{/if}}
+            <a class="btn" href="mailto:{{EMAIL}}">Email me</a>
+          </div>
         </div>
       </section>
 
-      <a class="skip-link" href="{{#if SHOW_BUILD_LOG}}#log{{else}}#about{{/if}}">Skip project slideshow</a>
-      <section class="work" id="work" aria-labelledby="work-title">
-        <div class="work__sticky">
-          <div class="work__head">
-            <h2 class="work__title" id="work-title">Selected work</h2>
-            <p class="work__count">
-              <span class="work__counter"><span class="work__current">01</span> / {{work:count}}</span>
-              <span class="work__order">latest first</span>
-            </p>
-          </div>
-          <div class="work__progress" aria-hidden="true"><span class="work__progress-fill"></span></div>
-          <ul class="work__track">{{work:slides}}
+      <!-- Start here: three ways in, depending on who's visiting. -->
+      <nav class="start" aria-labelledby="start-title">
+        <div class="start__inner">
+          <h2 class="start__title" id="start-title">Start here</h2>
+          <ul class="start__list">
+            <li>
+              <a class="start__link" href="#experience">
+                <span class="start__who">Hiring?</span>
+                <span class="start__what">{{#if RESUME_URL}}Experience, r&eacute;sum&eacute; and how to reach me{{else}}Experience, recognition and how to reach me{{/if}}</span>
+                <span class="start__arrow" aria-hidden="true">&rarr;</span>
+              </a>
+            </li>
+            <li>
+              <a class="start__link" href="#research">
+                <span class="start__who">Research or university?</span>
+                <span class="start__what">Measured results, and how I test them</span>
+                <span class="start__arrow" aria-hidden="true">&rarr;</span>
+              </a>
+            </li>
+            <li>
+              <a class="start__link" href="#about">
+                <span class="start__who">Just curious?</span>
+                <span class="start__what">How it started, with a toolbox on Sundays</span>
+                <span class="start__arrow" aria-hidden="true">&rarr;</span>
+              </a>
+            </li>
           </ul>
+        </div>
+      </nav>
+
+      <section class="work" id="work" aria-labelledby="work-title">
+        <header class="work__head">
+          <h2 class="work__title" id="work-title">Selected work</h2>
+          <p class="work__kicker">Three projects, three zeros.</p>
+        </header>
+        <div class="work__layout">
+          <!-- The dot emblem: the portrait breaks apart and re-forms into each project as you scroll. -->
+          <div class="work__emblem" aria-hidden="true">
+            <div class="emblem">
+              <canvas class="emblem__canvas"></canvas>
+              <p class="emblem__caption"></p>
+            </div>
+          </div>
+          <ol class="work__list">{{work:featured}}
+          </ol>
+        </div>
+        <div class="work__more">
+          <ul class="work__minis">{{work:more}}
+          </ul>
+          <p class="work__all"><a class="btn" href="projects/" data-cursor="open">All {{projects:count}} projects <span aria-hidden="true">&rarr;</span></a></p>
         </div>
       </section>
 
@@ -130,6 +158,101 @@
         <p class="placeholder__label">Coming soon</p>
       </section>
       {{/if}}
+
+      <section class="xp" id="experience" aria-labelledby="xp-title">
+        <div class="xp__inner">
+          <header class="xp__head">
+            <h2 class="xp__title" id="xp-title">Experience and recognition</h2>
+            <div class="xp__actions">
+              {{#if RESUME_URL}}<a class="btn btn--primary" {{link:RESUME_URL}}>Download r&eacute;sum&eacute; (PDF)</a>{{/if}}
+              <a class="btn" href="#contact">Get in touch</a>
+            </div>
+          </header>
+
+          <div class="xp__grid">
+            <div class="xp__col">
+              <h3 class="xp__label">Experience</h3>
+              <ul class="xp__list">
+                <li class="xp__item">
+                  <p class="xp__role">Developer Advocate Intern, <strong>Murf AI</strong></p>
+                  <p class="xp__when">Until Oct 2026</p>
+                  <p class="xp__desc">Built voice agents, including giving OpenClaw a voice that placed real orders on Swiggy.</p>
+                </li>
+              </ul>
+
+              <h3 class="xp__label">Education</h3>
+              <ul class="xp__list">
+                <li class="xp__item">
+                  <p class="xp__role">Computer Science, <strong>PES University</strong>, Bangalore</p>
+                  <p class="xp__when">Third year</p>
+                  <p class="xp__desc">A distinction award every semester.</p>
+                </li>
+              </ul>
+
+              <h3 class="xp__label">Leadership</h3>
+              <ul class="xp__list">
+                <li class="xp__item">
+                  <p class="xp__role">Co-head, <strong>Aikya</strong></p>
+                  <p class="xp__desc">Our social service club.</p>
+                </li>
+                <li class="xp__item">
+                  <p class="xp__role">Team lead, <strong>PassPulse</strong></p>
+                  <p class="xp__desc">Led a team of four on event discovery, ticketing and QR check-in.</p>
+                </li>
+              </ul>
+            </div>
+
+            <div class="xp__col">
+              <h3 class="xp__label">Recognition</h3>
+              <ul class="recs">
+                <li class="rec">
+                  <span class="rec__badge rec__badge--text">2nd</span>
+                  <span class="rec__text"><strong>Murf Voice Agent Hackathon</strong>, Techfest IIT Bombay, Dec 2025. Solo build.</span>
+                </li>
+                {{#if OPENCLAW_POST_URL}}<li><a class="rec rec--link" {{link:OPENCLAW_POST_URL}}>{{else}}<li class="rec">{{/if}}
+                    <span class="rec__badge">
+                      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                        <path d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.6l-5.3 2.9 1.1-5.9-4.4-4.1 6-.8z" fill="currentColor" />
+                      </svg>
+                    </span>
+                    <span class="rec__text"><strong>Featured by OpenClaw</strong> for my voice agent that orders dinner</span>
+                {{#if OPENCLAW_POST_URL}}</a></li>{{else}}</li>{{/if}}
+                <li class="rec">
+                  <span class="rec__badge rec__badge--text">15</span>
+                  <span class="rec__text"><strong>Top 15, Hackoween</strong>, with Lumos</span>
+                </li>
+                <li class="rec">
+                  <span class="rec__badge">
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                      <path d="M2.5 9.5 12 5l9.5 4.5L12 14z M6.5 11.5v4c0 1.4 2.5 2.8 5.5 2.8s5.5-1.4 5.5-2.8v-4 M21.5 9.5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
+                    </svg>
+                  </span>
+                  <span class="rec__text"><strong>Distinction award</strong>, every semester at PES University</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="xp__col" id="research">
+              <h3 class="xp__label">Research-style work</h3>
+              <p class="xp__intro">Held-out data, measured results, and the parts that failed, written down.</p>
+              <ul class="xp__list">
+                <li class="xp__item">
+                  <a class="xp__proj" href="/projects/predictive-catching-arm/" data-cursor="open">Predictive Catching Arm</a>
+                  <p class="xp__desc">60 throws per condition, with each fix removed in turn to measure what it adds.</p>
+                </li>
+                <li class="xp__item">
+                  <a class="xp__proj" href="/projects/fall-detection/" data-cursor="open">Fall Detection</a>
+                  <p class="xp__desc">Held out whole recordings instead of random windows, then tested the method on SisFall: real falls and daily activities from 38 people.</p>
+                </li>
+                <li class="xp__item">
+                  <a class="xp__proj" href="https://github.com/sanchita-suni/PAML---Ocular-Disease-Detection" target="_blank" rel="noopener" data-cursor="open">Ocular disease detection</a>
+                  <p class="xp__desc">0.72 F1-macro on ODIR-5K, classifying both eyes at once.</p>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section class="about" id="about" aria-labelledby="about-title">
         <div class="about__inner">
@@ -184,31 +307,8 @@
               </p>
             </div>
 
+            {{#if INTRO_AUDIO_URL}}
             <div class="about__after">
-              <ul class="recs">
-                <li class="rec">
-                  <span class="rec__badge rec__badge--text">2nd</span>
-                  <span class="rec__text"><strong>Murf Voice Agent Hackathon</strong>, Techfest IIT Bombay</span>
-                </li>
-                {{#if OPENCLAW_POST_URL}}<li><a class="rec rec--link" {{link:OPENCLAW_POST_URL}}>{{else}}<li class="rec">{{/if}}
-                    <span class="rec__badge">
-                      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-                        <path d="M12 3.2l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.6l-5.3 2.9 1.1-5.9-4.4-4.1 6-.8z" fill="currentColor" />
-                      </svg>
-                    </span>
-                    <span class="rec__text"><strong>Featured by OpenClaw</strong> for my voice agent that orders dinner</span>
-                {{#if OPENCLAW_POST_URL}}</a></li>{{else}}</li>{{/if}}
-                <li class="rec">
-                  <span class="rec__badge">
-                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
-                      <path d="M2.5 9.5 12 5l9.5 4.5L12 14z M6.5 11.5v4c0 1.4 2.5 2.8 5.5 2.8s5.5-1.4 5.5-2.8v-4 M21.5 9.5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" />
-                    </svg>
-                  </span>
-                  <span class="rec__text"><strong>Distinction award</strong>, every semester at PES University</span>
-                </li>
-              </ul>
-
-              {{#if INTRO_AUDIO_URL}}
               <div class="voice">
                 <button class="voice__btn" type="button" data-cursor="hear me" data-src="{{url:INTRO_AUDIO_URL}}">
                   <span class="voice__icon" aria-hidden="true">
@@ -218,11 +318,13 @@
                   <span class="voice__label">Hear it from me</span>
                 </button>
               </div>
-              {{/if}}
             </div>
+            {{/if}}
           </div>
         </div>
       </section>
+
+      {{writing:section}}
 
       {{include:contact}}
     </main>

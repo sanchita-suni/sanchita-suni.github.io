@@ -1,9 +1,8 @@
 /* ── Selected work ────────────────────────────────────────────────────────────
-   Three layouts:
-   - default (no JS, and phones): a native horizontal scroller with snap points
-   - .is-pinned (JS, ≥860px, no reduced motion): the section is tall, its inner wrapper is
-     sticky, and scrolling the page moves the track sideways (src/sections/work.ts)
-   - prefers-reduced-motion: a plain vertical stack, full colour */
+   Normal vertical scrolling. Wide screens: the dot emblem stays in view on the left (sticky)
+   and re-forms into whichever project card is in the middle of the screen; the big cards are
+   on the right. Each card's media develops from duotone into colour once, when it comes into
+   view (src/sections/work.ts). Phones: one column, no emblem. */
 
 .svg-defs {
   position: absolute;
@@ -12,50 +11,36 @@
   overflow: hidden;
 }
 
-.skip-link {
-  position: absolute;
-  left: var(--pad-x);
-  z-index: 20;
-  padding: 10px 16px;
-  border-radius: 999px;
-  background: var(--ivory);
-  color: var(--phthalo);
-  font-size: 14px;
-  font-weight: 500;
-  transform: translateY(16px);
-}
-
-/* It sits at the top of Selected work; invisible until it has keyboard focus. */
-.skip-link:not(:focus-visible) {
-  opacity: 0;
-  pointer-events: none;
-  clip-path: inset(50%);
-}
-
 .work {
-  /* Slide width: 70vw, capped at 960px and by the viewport height so a slide always fits. */
-  --slide-w: min(960px, 70vw, calc((100vh - 230px) * 16 / 9));
-  --slide-h: calc(var(--slide-w) * 9 / 16);
-  padding: 14vh 0 12vh;
+  padding: 14vh var(--pad-x) 12vh;
   background: var(--phthalo);
+}
+
+.work__head,
+.work__layout,
+.work__more {
+  max-width: 1280px;
+  margin-inline: auto;
 }
 
 .work__head {
   display: flex;
-  align-items: flex-end;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 24px;
-  padding: 0 var(--pad-x);
-  margin-bottom: 22px;
+  gap: 12px 32px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--dim-on-green);
 }
 
 .work__title {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(40px, 5vw, 72px);
+  font-size: clamp(46px, 6.5vw, 96px);
   line-height: 1;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
+  padding-bottom: 0.08em;
   color: var(--gold-2);
   background: var(--gold-brushed);
   -webkit-background-clip: text;
@@ -63,126 +48,129 @@
   -webkit-text-fill-color: transparent;
 }
 
-.work__count {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-  margin: 0 0 4px;
-  white-space: nowrap;
+.work__kicker {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2vw, 28px);
+  line-height: 1.2;
+  color: var(--rose-hi);
 }
 
-.work__counter {
-  font-size: 15px;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
-  color: var(--muted-on-green);
+/* ── Layout: emblem (sticky) + cards ── */
+.work__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+  column-gap: clamp(40px, 5vw, 88px);
+  padding-top: clamp(56px, 9vh, 96px);
 }
 
-.work__current {
-  color: var(--ivory);
-}
-
-.work__order {
-  font-size: 13px;
-  color: var(--muted-on-green);
-}
-
-.work__progress {
+.work__emblem {
   position: relative;
-  height: 2px;
-  margin: 0 var(--pad-x) 36px;
-  background: var(--dim-on-green);
-  overflow: hidden;
 }
 
-.work__progress-fill {
+.emblem {
+  position: sticky;
+  top: calc(50vh - min(15vw, 190px));
+  width: min(30vw, 380px);
+  margin-inline: auto;
+}
+
+.emblem__canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.emblem__caption {
+  min-height: 1.4em;
+  margin: 14px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--muted-on-green);
+  transition: opacity 0.3s ease;
+}
+
+.work__list {
+  display: grid;
+  gap: clamp(88px, 16vh, 160px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── Big card ── */
+.card {
+  position: relative;
+}
+
+.card__media,
+.card__layer {
   position: absolute;
   inset: 0;
-  background: var(--rose-gold);
-  transform: scaleX(0);
-  transform-origin: left center;
 }
 
-/* ── Track ── */
-.work__track {
+.card__media {
   position: relative;
-  display: flex;
-  gap: 32px;
-  margin: 0;
-  padding: 0 var(--pad-x);
-  list-style: none;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding: 0 var(--pad-x);
-  scrollbar-width: none;
-}
-
-.work__track::-webkit-scrollbar {
-  display: none;
-}
-
-/* ── Slide ── */
-.slide {
-  position: relative;
-  flex: none;
-  width: var(--slide-w);
-  height: var(--slide-h);
+  aspect-ratio: 16 / 9;
   border-radius: 18px;
   overflow: hidden;
   background: var(--phthalo-deep);
-  scroll-snap-align: start;
 }
 
-.slide__media,
-.slide__layer {
-  position: absolute;
-  inset: 0;
-}
-
-/* <picture> only chooses the file; the <img> inside is laid out as if it were a direct child. */
-.slide__layer picture {
+.card__layer picture {
   display: contents;
 }
 
-.slide__layer img,
-.slide__layer video {
+.card__layer img,
+.card__layer video {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.slide__media--contain .slide__layer {
+.card__media--contain .card__layer {
   background: #fff;
 }
 
-.slide__media--contain .slide__layer img,
-.slide__media--contain .slide__layer video {
+.card__media--contain .card__layer img,
+.card__media--contain .card__layer video {
   object-fit: contain;
 }
 
-.slide__layer--duo {
+.card__layer--duo {
   filter: url(#duotone);
 }
 
-/* Media that's already in the site's colours (develop: false): always shown in colour. */
-.slide__media--nodevelop .slide__layer--color {
-  opacity: 1 !important; /* overrides the scroll-driven inline opacity */
+/* The develop: the colour layer fades in over the duotone, once, when the card comes into view. */
+.js .card__layer--color {
+  opacity: 0;
+}
+
+.js .card.is-developed .card__layer--color,
+.js .mini.is-developed .card__layer--color,
+.js .card__media--nodevelop .card__layer--color {
+  opacity: 1;
+}
+
+.js .card.is-developed .card__layer--color,
+.js .mini.is-developed .card__layer--color {
+  transition: opacity 2.4s cubic-bezier(0.45, 0, 0.25, 1);
 }
 
 /* Vertical media: shown whole in the middle, with a blurred, darkened copy filling the sides. */
-.slide__media--portrait {
+.card__media--portrait {
   background: var(--phthalo-deep);
 }
 
-.slide__backdrop {
+.card__backdrop {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
 
-.slide__backdrop img {
+.card__backdrop img {
   display: block;
   width: 100%;
   height: 100%;
@@ -191,64 +179,51 @@
   filter: blur(28px) brightness(0.45);
 }
 
-.slide__media--portrait .slide__layer img,
-.slide__media--portrait .slide__layer video {
+.card__media--portrait .card__layer img,
+.card__media--portrait .card__layer video {
   object-fit: contain;
 }
 
-.slide__shade {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to top, rgba(12, 36, 26, 0.96) 0%, rgba(12, 36, 26, 0.78) 34%, transparent 64%),
-    linear-gradient(to right, rgba(12, 36, 26, 0.55) 0%, transparent 55%);
-}
-
-/* Fallbacks when a project has no media yet */
-.slide__dots {
+/* Projects without media yet */
+.card__dots {
   position: absolute;
   inset: 0;
   background-image: radial-gradient(circle, var(--gold-flat) 1.15px, transparent 1.75px);
   background-size: 12px 12px;
   opacity: 0.6;
-  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 68% 38%, #000 0, rgba(0, 0, 0, 0.35) 55%, transparent 100%);
-  mask-image: radial-gradient(ellipse 60% 70% at 68% 38%, #000 0, rgba(0, 0, 0, 0.35) 55%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 45%, #000 0, rgba(0, 0, 0, 0.35) 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 60% 70% at 50% 45%, #000 0, rgba(0, 0, 0, 0.35) 55%, transparent 100%);
 }
 
-.slide__wave {
+.card__wave {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-/* Copy, over the media (bottom left) */
-.slide__copy {
-  position: absolute;
-  left: 40px;
-  right: 40px;
-  bottom: 40px;
+.card__body {
+  padding-top: 28px;
 }
 
-.slide__meta {
+.card__meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   font-size: 13px;
   line-height: 1.4;
   color: var(--rose-hi);
 }
 
-
-.slide__name {
+.card__name {
   width: fit-content;
   /* Room for descenders inside the gold-clipped box; the margin shrinks to match. */
-  margin: 0 0 calc(10px - 0.12em);
+  margin: 0 0 calc(12px - 0.12em);
   padding-bottom: 0.12em;
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(34px, 4.2vw, 60px);
+  font-size: clamp(34px, 3.6vw, 54px);
   line-height: 1;
   letter-spacing: -0.025em;
   color: var(--gold-2);
@@ -258,70 +233,43 @@
   -webkit-text-fill-color: transparent;
 }
 
-.slide__tagline {
-  max-width: 40ch;
-  margin: 0 0 20px;
-  font-size: clamp(16px, 1.5vw, 20px);
+.card__tagline {
+  max-width: 34ch;
+  margin: 0 0 28px;
+  font-size: clamp(18px, 1.6vw, 22px);
   line-height: 1.4;
   color: var(--ivory);
 }
 
-.slide__facts {
+.card__facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 36px;
-  margin: 0 0 20px;
+  align-items: flex-end;
+  gap: 18px clamp(24px, 3vw, 48px);
+  margin: 0 0 28px;
   padding: 0;
   list-style: none;
 }
 
-.fact {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
 .fact__value {
+  display: block;
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: 26px;
   line-height: 1.1;
   color: var(--ivory);
 }
 
 .fact__label {
-  font-size: 12px;
-  line-height: 1.3;
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.35;
   color: var(--muted-on-green);
 }
 
-.slide__link {
-  font-size: 15px;
-  color: var(--rose-hi);
-  text-decoration: underline;
-  text-decoration-color: var(--rose);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-}
-
-/* ── End card ── */
-.slide--end {
-  width: min(620px, 60vw);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  padding: 56px;
-  background: transparent;
-  border: 1.5px solid var(--dim-on-green);
-}
-
-.end__title {
-  margin: 0 0 16px;
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(36px, 4vw, 58px);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
+/* The headline number (the zero) */
+.fact--lead .fact__value {
+  font-size: clamp(36px, 3.4vw, 48px);
   color: var(--gold-2);
   background: var(--gold-brushed);
   -webkit-background-clip: text;
@@ -329,154 +277,126 @@
   -webkit-text-fill-color: transparent;
 }
 
-.end__text {
-  max-width: 42ch;
-  margin: 0 0 28px;
-  font-size: 17px;
-  line-height: 1.5;
-  color: var(--muted-on-green);
-}
-
-.pill-btn {
-  display: inline-flex;
-  align-items: center;
-  padding: 12px 22px;
-  border-radius: 999px;
-  background: var(--rose-gold);
-  color: var(--phthalo);
+.card__link {
   font-size: 15px;
   font-weight: 500;
-  line-height: 1;
+  color: var(--rose-hi);
+  text-decoration: underline;
+  text-decoration-color: var(--rose);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
 }
 
-/* Medium widths: a little less inset so the copy fits the smaller slides. */
-@media (max-width: 1180px) {
-  .slide__copy {
-    left: 28px;
-    right: 28px;
-    bottom: 26px;
-  }
-
-  .slide__tagline,
-  .slide__facts {
-    margin-bottom: 14px;
-  }
-
-  .fact__value {
-    font-size: 20px;
-  }
+/* The whole card opens the story through its one real link. */
+.card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
-/* ── Pinned (scroll-driven) mode ── */
-.work.is-pinned {
+.card__link:focus-visible {
+  outline: none;
+}
+
+.card:has(.card__link:focus-visible),
+.mini:has(.card__link:focus-visible) {
+  outline: 2px solid var(--rose-hi);
+  outline-offset: 8px;
+  border-radius: 20px;
+}
+
+.card__media img,
+.card__media video {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card:hover .card__layer img,
+.card:hover .card__layer video,
+.mini:hover .card__layer img,
+.mini:hover .card__layer video {
+  transform: scale(1.02);
+}
+
+/* ── More work: two small cards, then All projects ── */
+.work__more {
+  padding-top: clamp(96px, 16vh, 160px);
+}
+
+.work__minis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px clamp(24px, 3vw, 48px);
+  margin: 0;
   padding: 0;
+  list-style: none;
 }
 
-.work.is-pinned .work__sticky {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  overflow: hidden;
+.mini {
+  position: relative;
 }
 
-.work.is-pinned .work__track {
-  width: max-content;
-  overflow: visible;
-  scroll-snap-type: none;
-  will-change: transform;
+.mini .card__media {
+  margin-bottom: 22px;
+  border-radius: 14px;
 }
 
-.work.is-pinned .slide {
-  will-change: transform, opacity;
+.mini__name {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(26px, 2.4vw, 34px);
+  line-height: 1.1;
+  color: var(--ivory);
 }
 
-.work.is-pinned .slide__layer--color,
-.work.is-pinned .slide__copy {
-  will-change: opacity, transform;
+.mini__tagline {
+  margin: 0 0 18px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text-on-green);
 }
 
-/* ── Phones: swipe scroller, media above copy, full colour ── */
+.work__all {
+  margin: clamp(56px, 9vh, 88px) 0 0;
+  text-align: center;
+}
+
+/* ── Phones and small tablets: one column, no emblem ── */
 @media (max-width: 859px) {
   .work {
-    --slide-w: 84vw;
-    padding: 12vh 0 10vh;
+    padding-top: 10vh;
   }
 
-  .work__track {
-    padding: 0 8vw;
-    scroll-padding: 0;
+  .work__layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 48px;
   }
 
-  .slide {
-    height: auto;
-    display: flex;
-    flex-direction: column;
-    scroll-snap-align: center;
-  }
-
-  .slide__media {
-    position: relative;
-    inset: auto;
-    aspect-ratio: 4 / 3;
-    flex: none;
-  }
-
-  .slide__shade {
+  .work__emblem {
     display: none;
   }
 
-  .slide__copy {
-    position: static;
-    padding: 22px 20px 26px;
+  .work__list {
+    gap: 72px;
   }
 
-  .slide__name {
-    font-size: 34px;
+  .card__media {
+    border-radius: 14px;
   }
 
-  .fact__value {
-    font-size: 20px;
-  }
-
-  .slide__facts {
-    gap: 12px 24px;
-  }
-
-  .slide--end {
-    width: 84vw;
-    padding: 40px 28px;
+  .work__minis {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* ── Reduced motion: vertical stack, full colour, copy visible ── */
 @media (prefers-reduced-motion: reduce) {
-  .work__track {
-    flex-direction: column;
-    overflow: visible;
-    scroll-snap-type: none;
+  .js .card__layer--color {
+    opacity: 1;
+    transition: none;
   }
 
-  .slide,
-  .slide--end {
-    width: min(960px, 100%);
-  }
-
-  .slide--end {
-    height: auto;
-  }
-
-  .work__counter,
-  .work__progress {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) and (min-width: 860px) {
-  .slide:not(.slide--end) {
-    height: auto;
-    aspect-ratio: 16 / 9;
+  .card__media img,
+  .card__media video {
+    transition: none;
   }
 }

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import * as site from './src/site.config.ts';
 import { PROJECTS } from './src/data/projects.ts';
 import { renderPageBody, renderPageHead, type PageEnv } from './src/data/page.ts';
-import { featuredCount, projectCount, renderChips, renderRows, renderSlides, type RenderEnv } from './src/data/render.ts';
+import { projectCount, renderChips, renderFeatured, renderMore, renderRows, renderWriting, type RenderEnv, type Writing } from './src/data/render.ts';
 
 // The site is served from the root of https://sanchita-suni.github.io/. To build for a sub-path
 // instead (e.g. a project site), override it: BASE_PATH=/my-repo/ npm run build
@@ -35,7 +35,8 @@ function dropSourcePhotos(): Plugin {
 //   {{#if KEY}}A{{else}}B{{/if}}   A when the site.config.ts value KEY is set: true for a flag,
 //                       non-empty for text, and for a site file such as "/resume.pdf", when it
 //                       exists in public/. Otherwise B (optional)
-//   {{work:slides}}     Selected work slides; {{work:count}} their number
+//   {{work:featured}}   Selected work's big cards; {{work:more}} its small cards
+//   {{writing:section}} the Writing and video section (src/data/writing.json), or nothing
 //   {{projects:chips}}, {{projects:rows}}, {{projects:count}}   the All projects page
 //   {{KEY}}             a value from src/site.config.ts, or BUILD_DATE (e.g. "Dec 2026")
 //   {{link:KEY}}        link attributes (href, plus target/rel for external links)
@@ -150,13 +151,15 @@ function siteConstants(): Plugin {
             /\{\{#if ([A-Z_]+)\}\}([\s\S]*?)(?:\{\{else\}\}([\s\S]*?))?\{\{\/if\}\}/g,
             (_, key: string, yes: string, no = '') => (isSet(key) ? yes : no),
           )
-          .replace(/\{\{(work|projects):([a-z]+)\}\}/g, (_, group: string, what: string) => {
+          .replace(/\{\{(work|projects|writing):([a-z]+)\}\}/g, (_, group: string, what: string) => {
             const render: Record<string, () => string> = {
-              'work:slides': () => renderSlides(renderEnv),
-              'work:count': () => String(featuredCount()).padStart(2, '0'),
+              'work:featured': () => renderFeatured(renderEnv),
+              'work:more': () => renderMore(renderEnv),
               'projects:chips': () => renderChips(),
               'projects:rows': () => renderRows(renderEnv),
               'projects:count': () => String(projectCount()),
+              'writing:section': () =>
+                renderWriting(JSON.parse(readFileSync(resolve(root, 'src/data/writing.json'), 'utf8')) as Writing),
             };
             const f = render[`${group}:${what}`];
             if (!f) throw new Error(`Unknown token {{${group}:${what}}}`);

@@ -4,6 +4,7 @@ import { CURSOR } from './config';
 import { Cursor } from './hero/cursor';
 import { damp, Ticker } from './hero/ticker';
 import { initContact } from './sections/contact';
+import { initHeader } from './sections/header';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -120,6 +121,7 @@ function initPreview(): void {
 }
 
 for (const init of [
+  initHeader,
   () => finePointer && new Cursor(document.querySelector<HTMLElement>('.cursor')!, ticker, reduced),
   () => initContact(finePointer),
   initFilters,

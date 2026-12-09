@@ -22,10 +22,10 @@ export const DOTS = {
   /** Share of dots drawn in --rose-hi instead of --gold-flat. */
   roseShare: 0.1,
   /** Spring: natural frequency range (rad/s) and damping ratio (<1 overshoots a little). */
-  springOmega: [6.5, 9.5] as [number, number],
+  springOmega: [9, 13] as [number, number],
   springDamping: 0.62,
   /** Random release delay per dot during the gather, in seconds. */
-  releaseJitter: 0.35,
+  releaseJitter: 0.25,
   /** Ripple: cursor push radius (CSS px) and strength. */
   rippleRadius: 90,
   rippleStrength: 2600,
@@ -36,19 +36,15 @@ export const DOTS = {
   renderer: 'auto' as 'auto' | 'webgl' | '2d',
 };
 
-/** Intro timeline in seconds from the start of the gather. */
+/**
+ * Intro timeline in seconds from the start of the gather. Kept short (1.5 s): the text is on screen
+ * from the start, and the dots only add the moment.
+ */
 export const TIMELINE = {
-  gatherEnd: 1.6,
-  aliveEnd: 2.4,
+  gatherEnd: 1.0,
+  aliveEnd: 1.25,
   /** Ripple stops at aliveEnd; at restEnd the dots snap into place and the portrait stays. */
-  restEnd: 3.0,
-  typingStart: 1.2,
-};
-
-export const TYPING = {
-  msPerChar: 55,
-  /** How long the caret stays after the last character before it fades. */
-  caretHoldMs: 700,
+  restEnd: 1.5,
 };
 
 export const CURSOR = {

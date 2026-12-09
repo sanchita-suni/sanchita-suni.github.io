@@ -1,13 +1,36 @@
+/* ── Site header ──────────────────────────────────────────────────────────────
+   Fixed at the top of every page. Transparent over the top of the page; once scrolled it gets a
+   phthalo backdrop. It slides away while scrolling down and comes back when scrolling up (or when
+   it gets keyboard focus), so the nav is always one flick away. src/sections/header.ts. */
 .site-header {
-  position: absolute;
+  position: fixed;
   inset: 0 0 auto 0;
-  z-index: 10;
+  z-index: 50;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: flex-end;
-  padding: clamp(20px, 3.2vw, 40px) var(--pad-x);
+  padding: clamp(20px, 3.2vw, 36px) var(--pad-x);
   font-size: 15px;
   line-height: 1.4;
+  border-bottom: 1px solid transparent;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.3s ease,
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.site-header.is-scrolled {
+  padding-top: 14px;
+  padding-bottom: 14px;
+  border-bottom-color: var(--dim-on-green);
+  background-color: rgba(19, 53, 36, 0.9);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.site-header.is-hidden {
+  transform: translateY(-100%);
 }
 
 .site-nav {
@@ -19,18 +42,42 @@
 }
 
 .site-nav a {
+  position: relative;
   color: var(--muted-on-green);
   white-space: nowrap;
   transition: color 0.2s ease;
 }
 
-.site-nav a:hover {
+.site-nav a:hover,
+.site-nav a[aria-current="true"] {
   color: var(--ivory);
 }
 
-/* Narrow phones: tighter gaps so all four links fit on one line. */
+/* The section you're in: a short rose-gold rule under its link. */
+.site-nav a[aria-current="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--rose-gold);
+}
+
+/* Narrow phones: tighter gaps and type so every link fits on one line. */
 @media (max-width: 440px) {
+  .site-header {
+    font-size: 14px;
+  }
+
   .site-nav {
-    column-gap: 20px;
+    column-gap: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header {
+    transition: none;
   }
 }

@@ -4,6 +4,7 @@
 import { Cursor } from './hero/cursor';
 import { Ticker } from './hero/ticker';
 import { initContact } from './sections/contact';
+import { initHeader } from './sections/header';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -100,6 +101,7 @@ function initLoops(): void {
 }
 
 for (const init of [
+  initHeader,
   () => finePointer && new Cursor(document.querySelector<HTMLElement>('.cursor')!, new Ticker(), reduced),
   () => initContact(finePointer),
   initCover,

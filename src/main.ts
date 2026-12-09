@@ -3,7 +3,6 @@ import { Cursor } from './hero/cursor';
 import { loadSample } from './hero/dots';
 import { Ticker } from './hero/ticker';
 import { runIntro } from './hero/timeline';
-import { Typing } from './hero/typing';
 
 declare global {
   interface Window {
@@ -19,7 +18,6 @@ const $ = <T extends Element>(sel: string) => document.querySelector(sel) as T;
 const hero = $<HTMLElement>('.hero');
 const duotone = $<HTMLImageElement>('.hero__photo--duotone');
 const canvas = $<HTMLCanvasElement>('.hero__dots');
-const typed = $<HTMLElement>('.idea__typed');
 const cursorEl = $<HTMLElement>('.cursor');
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -82,31 +80,32 @@ function visibleTimeout(ms: number): { promise: Promise<never>; cancel: () => vo
 
 async function boot(): Promise<void> {
   // 'intro' is off under reduced motion (or if the failsafe gave up): draw the finished portrait.
-  const animate = root.classList.contains('intro');
-  const typing = animate ? new Typing(typed) : null;
+  const intro = root.classList.contains('intro');
+  // Phones skip the gather (thousands of dots redrawn every frame is heavy there) and fade the
+  // finished portrait in instead.
+  const animate = intro && !mobile;
   try {
     // If the sample is very slow (bad network), fall back rather than hold the veil up.
     const timeout = visibleTimeout(2500);
     const sample = await Promise.race([loadSample(import.meta.env.BASE_URL + IMAGES.sample), timeout.promise]);
     timeout.cancel();
     root.classList.add('dots');
-    await runIntro({
+    const done = runIntro({
       hero,
       photo: duotone,
       canvas,
       sample,
-      typing,
       ticker,
       mobile,
       animate,
       isActive,
       pointer: (rect) => (cursor ? cursor.heroPointer(rect) : null),
     });
-    if (typing) window.setTimeout(() => typing.cleanup(), 800);
+    if (intro && mobile) canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'ease-out' });
+    await done;
   } catch (err) {
     // Fallback: no dots, show the duotone photo and the full text.
     console.warn('Hero dots skipped:', err);
-    typing?.finish();
     canvas.hidden = true;
     root.classList.remove('dots');
   }

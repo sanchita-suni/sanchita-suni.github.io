@@ -1,9 +1,15 @@
 /* ── About ────────────────────────────────────────────────────────────────────
    Sits on --phthalo-deep and fades into --phthalo above and below, so the page reads as one scroll.
-   Scroll flow (src/sections/about.ts): words light up as you read, the photo develops from
-   duotone into colour from the bottom up, and the "after" block fades in at the end.
-   It switches on with .is-live (added by the script, never under reduced motion); without it,
-   everything shows in its final state. */
+   The photo develops from duotone into colour, bottom up, once, when it scrolls into view
+   (src/sections/about.ts adds .is-live, then .is-developed; never under reduced motion). Without
+   the script everything shows in its final state. */
+
+/* Lets the photo's mask edge (--m) animate. */
+@property --m {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 100%;
+}
 .about {
   padding: 12vh var(--pad-x) 18vh;
   background: linear-gradient(
@@ -31,7 +37,7 @@
 }
 
 .about__photo {
-  --m: 100%; /* colour fully shown unless the scroll flow is live; then JS drives -18% → 100% */
+  --m: 100%; /* colour fully shown, unless the develop is about to run */
   position: relative;
   aspect-ratio: 4 / 5;
   border-radius: 14px;
@@ -41,6 +47,11 @@
 
 .about.is-live .about__photo {
   --m: -18%;
+  transition: --m 2.4s cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.about.is-live.is-developed .about__photo {
+  --m: 100%;
 }
 
 .about__img {
@@ -84,6 +95,11 @@
 
 .about.is-live .about__line-fill {
   transform: scaleX(0);
+  transition: transform 2.4s cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.about.is-live.is-developed .about__line-fill {
+  transform: scaleX(1);
 }
 
 /* ── Text ── */
@@ -116,39 +132,9 @@
   color: var(--rose-hi);
 }
 
-/* Word-by-word lighting (spans added by JS). */
-.about.is-live .about__p {
-  color: var(--dim-on-green);
-}
-
-.about__p .w {
-  transition: color 0.35s ease;
-}
-
-.about__p .w.is-lit {
-  color: var(--text-on-green);
-}
-
-.about__p--rose .w.is-lit {
-  color: var(--rose-hi);
-}
-
-/* ── After block: recognitions + voice row ── */
+/* ── After block: the voice row ── */
 .about__after {
-  margin-top: 56px;
-}
-
-.about.is-live .about__after {
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
-}
-
-/* Visible once the text is read, or whenever something inside has keyboard focus. */
-.about.is-live .about__after.is-in,
-.about.is-live .about__after:focus-within {
-  opacity: 1;
-  transform: none;
+  margin-top: 48px;
 }
 
 .recs {

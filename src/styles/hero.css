@@ -68,6 +68,19 @@
   pointer-events: none;
 }
 
+/* The bottom edge fades into the page, so the hero flows into the next section. */
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  height: 140px;
+  background: linear-gradient(to bottom, rgba(19, 53, 36, 0), var(--phthalo));
+  pointer-events: none;
+}
+
 /* ── Layer 5: text ──────────────────────────────────────────────────────────── */
 .hero__content {
   position: absolute;
@@ -76,7 +89,7 @@
   bottom: 12vh;
   bottom: 12svh;
   z-index: 2;
-  max-width: 560px;
+  max-width: 640px;
 }
 
 .hero__title {
@@ -98,8 +111,8 @@
 }
 
 .hero__tagline {
-  margin: 0 0 0.85em;
-  font-size: clamp(17px, 1.6vw, 22px);
+  margin: 0 0 22px;
+  font-size: clamp(18px, 1.7vw, 23px);
   line-height: 1.45;
   color: var(--text-on-green);
 }
@@ -109,60 +122,55 @@
   font-weight: 500;
 }
 
-/* Typing: the visible copy is aria-hidden and revealed character by character.
-   The screen-reader copy (.visually-hidden) is always complete. */
-.intro .idea__typed {
-  visibility: hidden;
-}
-
-.idea__typed .ch.is-on {
-  visibility: visible;
-}
-
-.idea__caret {
-  position: relative;
-  visibility: visible;
-}
-
-.idea__caret::after {
-  content: "";
-  position: absolute;
-  left: 1px;
-  bottom: -0.18em;
-  width: 1.5px;
-  height: 1.15em;
-  background: var(--rose);
-  transition: opacity 0.6s ease;
-}
-
-.idea__caret.is-done::after {
-  opacity: 0;
-}
-
-.hero__note {
-  margin: 0;
+/* Three proof points, one line, rose-gold dots between them. */
+.hero__proof {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 15px;
+  flex-wrap: wrap;
+  gap: 6px 0;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
   line-height: 1.4;
   color: var(--muted-on-green);
 }
 
-.hero__down {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  margin: -6px 0;
+.hero__proof li + li::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin: 0 12px;
   border-radius: 50%;
-  color: var(--rose);
-  transition: color 0.2s ease;
+  vertical-align: middle;
+  background: var(--rose);
 }
 
-.hero__down:hover {
-  color: var(--rose-hi);
+/* Phones: the three points as a short list, one per line. */
+@media (max-width: 640px) {
+  .hero__proof {
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 22px;
+  }
+
+  .hero__proof li::before,
+  .hero__proof li + li::before {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    margin: 0 10px 0 0;
+    border-radius: 50%;
+    vertical-align: middle;
+    background: var(--rose);
+  }
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 /* ── Portrait screens: face in the upper part, text at the bottom over a bottom-up scrim ── */
@@ -176,6 +184,6 @@
   }
 
   .hero__content {
-    bottom: 9svh;
+    bottom: 6svh;
   }
 }

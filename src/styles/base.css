@@ -6,6 +6,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* In-page links land below the fixed header. */
+  scroll-padding-top: 84px;
   background: var(--phthalo);
   color: var(--text-on-green);
   -webkit-text-size-adjust: 100%;
@@ -61,4 +63,54 @@ a {
   font-weight: 500;
   line-height: 1.25;
   white-space: nowrap;
+}
+
+/* Buttons: pill links. .btn--primary is the rose-gold one (one per view). */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 20px;
+  border: 1px solid var(--dim-on-green);
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text-on-green);
+  white-space: nowrap;
+  transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.btn:hover {
+  border-color: var(--muted-on-green);
+  color: var(--ivory);
+}
+
+.btn--primary {
+  border-color: transparent;
+  background: var(--rose-gold);
+  color: var(--phthalo);
+}
+
+.btn--primary:hover {
+  border-color: transparent;
+  color: var(--phthalo);
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}
+
+/* Sections below the first screen aren't laid out or painted until they come near it, which keeps
+   the first load light on phones. contain-intrinsic-size holds their place until then. */
+.work,
+.xp,
+.about,
+.writing,
+.contact {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1200px;
 }

@@ -1,0 +1,327 @@
+/* ── Home page sections: Start here, Experience and recognition, Writing and video ── */
+
+/* ── Start here: three ways in ── */
+.start {
+  padding: clamp(56px, 9vh, 88px) var(--pad-x) 0;
+  background: var(--phthalo);
+}
+
+.start__inner {
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
+.start__title {
+  margin: 0 0 18px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--rose-hi);
+}
+
+.start__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--dim-on-green);
+}
+
+.start__list li + li {
+  border-left: 1px solid var(--dim-on-green);
+}
+
+.start__link {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "who arrow"
+    "what arrow";
+  gap: 6px 16px;
+  height: 100%;
+  padding: 26px clamp(18px, 2.4vw, 32px) 28px;
+  transition: background-color 0.25s ease;
+}
+
+.start__list li:first-child .start__link {
+  padding-left: 0;
+}
+
+.start__who {
+  grid-area: who;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(22px, 2vw, 28px);
+  line-height: 1.15;
+  color: var(--ivory);
+  transition: color 0.2s ease;
+}
+
+.start__what {
+  grid-area: what;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--muted-on-green);
+}
+
+.start__arrow {
+  grid-area: arrow;
+  align-self: center;
+  font-size: 20px;
+  color: var(--rose);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.start__link:hover .start__who,
+.start__link:focus-visible .start__who {
+  color: var(--gold-2);
+}
+
+.start__link:hover .start__arrow,
+.start__link:focus-visible .start__arrow {
+  transform: translateX(5px);
+}
+
+/* ── Experience and recognition ── */
+.xp {
+  padding: 14vh var(--pad-x) 10vh;
+  background: var(--phthalo);
+}
+
+.xp__inner {
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
+.xp__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 40px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--dim-on-green);
+}
+
+.xp__title {
+  max-width: 14ch;
+  margin: 0;
+  padding-bottom: 0.08em;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(40px, 5vw, 72px);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--gold-2);
+  background: var(--gold-brushed);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.xp__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.xp__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px clamp(32px, 4vw, 64px);
+  padding-top: 44px;
+}
+
+/* Linked from Start here: a little room above the column, on top of the header offset. */
+#research {
+  scroll-margin-top: 16px;
+}
+
+.xp__label {
+  margin: 0 0 16px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--rose-hi);
+}
+
+.xp__label:not(:first-child) {
+  margin-top: 40px;
+}
+
+.xp__intro {
+  margin: 0 0 22px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.35;
+  color: var(--ivory);
+}
+
+.xp__list {
+  display: grid;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xp__role {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--text-on-green);
+}
+
+.xp__role strong {
+  font-weight: 500;
+  color: var(--ivory);
+}
+
+.xp__when {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted-on-green);
+}
+
+.xp__desc {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted-on-green);
+}
+
+.xp__proj {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--ivory);
+  text-decoration: underline;
+  text-decoration-color: var(--dim-on-green);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.xp__proj:hover {
+  color: var(--gold-2);
+  text-decoration-color: var(--rose);
+}
+
+/* The recognition list reuses About's .rec rows, without their top rule. */
+.xp .recs {
+  padding-top: 0;
+  border-top: 0;
+  gap: 20px;
+}
+
+/* ── Writing and video ── */
+.writing {
+  padding: 6vh var(--pad-x) 10vh;
+  background: var(--phthalo);
+}
+
+.writing__inner {
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
+.writing__title {
+  margin: 0 0 28px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(34px, 4vw, 56px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--gold-2);
+  background: var(--gold-brushed);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.writing__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(24px, 3vw, 48px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post {
+  display: block;
+  height: 100%;
+  padding: 22px 0 26px;
+  border-top: 1px solid var(--dim-on-green);
+}
+
+.post__meta {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--muted-on-green);
+}
+
+.post__title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.25;
+  color: var(--ivory);
+  transition: color 0.2s ease;
+}
+
+.post:hover .post__title,
+.post:focus-visible .post__title {
+  color: var(--gold-2);
+}
+
+.writing__more {
+  margin: 12px 0 0;
+  font-size: 15px;
+  color: var(--muted-on-green);
+}
+
+.writing__more a {
+  color: var(--rose-hi);
+  text-decoration: underline;
+  text-decoration-color: var(--rose);
+  text-underline-offset: 4px;
+}
+
+/* ── Tablets and phones ── */
+@media (max-width: 859px) {
+  .start__list,
+  .xp__grid,
+  .writing__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .start__list li + li {
+    border-left: 0;
+    border-top: 1px solid var(--dim-on-green);
+  }
+
+  .start__link,
+  .start__list li:first-child .start__link {
+    padding: 20px 0 22px;
+  }
+
+  .xp__grid {
+    gap: 8px;
+  }
+
+  .xp__col + .xp__col {
+    padding-top: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start__arrow,
+  .start__who,
+  .post__title,
+  .xp__proj {
+    transition: none;
+  }
+}
